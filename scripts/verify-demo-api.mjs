@@ -102,4 +102,30 @@ assert.equal((await call('/api/stripe/webhook', { body: '{}', headers: { 'Stripe
 
 await act('resetPortalCode', { id: client.id });
 assert.equal((await call('/api/portal', { cookie: portal })).status, 401); ok('new access code signs out old sessions');
+
+// Website forms (spec Dec 8 2026): /api/submit stores submissions privately.
+const submit = async (data, { origin: o = origin, files = [] } = {}) => {
+  const form = new FormData(); form.set('data', JSON.stringify(data));
+  for (const f of files) form.append('files', f);
+  const response = await fetch(origin + '/api/submit', { method: 'POST', headers: { Origin: o }, body: form });
+  return { status: response.status, data: await response.json() };
+};
+const inquiryForm = { kind: 'inquiry', name: 'Form Tester', email: 'form@example.test', eventType: 'Wedding', services: ['bartending'], 'bartending.tier': 'The North Collection', 'officiant.style': 'Modern', inquiryConsent: true };
+assert.equal((await submit(inquiryForm, { origin: 'https://evil.example' })).status, 403); ok('cross-origin form refused');
+assert.equal((await submit({ ...inquiryForm, inquiryConsent: false })).status, 400); ok('form needs acknowledgment');
+assert.equal((await submit({ ...inquiryForm }, { files: [new File(['nope'], 'x.jpg', { type: 'image/jpeg' })] })).status, 400); ok('non-image upload refused');
+const pdf = new File(['%PDF-1.4 synthetic'], 'ideas.pdf', { type: 'application/pdf' });
+const firstForm = await submit(inquiryForm, { files: [pdf] });
+assert.equal(firstForm.status, 200, JSON.stringify(firstForm.data)); assert.match(firstForm.data.ref, /^WR-[A-Z0-9]{8}$/); ok('inquiry form stored with reference');
+assert.equal((await submit(inquiryForm)).data.ref, firstForm.data.ref); ok('duplicate submission not stored twice');
+assert.equal((await submit({ kind: 'newsletter', email: 'news@example.test' })).status, 400); ok('newsletter needs explicit opt-in');
+site = (await call('/api/site')).data;
+assert.equal(site.submissions, undefined); assert.doesNotMatch(JSON.stringify(site), /form@example\.test/); ok('public data has no submissions');
+const stored = (await call('/api/admin', { cookie: admin })).data.state.submissions.find((s) => s.ref === firstForm.data.ref);
+assert.equal(stored.answers['officiant.style'], undefined, 'deselected service answer kept'); assert.equal(stored.answers['bartending.tier'], 'The North Collection'); ok('deselected service answers dropped');
+const [file] = stored.answers.attachments[0].split('|');
+assert.equal((await call(`/api/admin/attachment/${file}`)).status, 401); assert.equal((await call(`/api/admin/attachment/${file}`, { cookie: admin })).status, 200); ok('attachments private to admin');
+assert.equal((await call('/api/admin/submissions')).status, 401); assert.match((await call('/api/admin/submissions', { cookie: admin })).data, /Form Tester/); ok('CSV export needs admin');
+for (const page of ['/about', '/services/mobile-bartending', '/faq', '/contact', '/gallery', '/events', '/partnerships']) assert.equal((await call(page)).status, 200, page);
+assert.equal((await call('/no-such-page')).status, 404); ok('public pages render and missing pages return 404');
 console.log(`All ${step} site checks passed.`);

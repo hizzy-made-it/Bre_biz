@@ -14,6 +14,9 @@ function sessionSecret() {
   return value;
 }
 function sign(value: string) { return createHmac("sha256", sessionSecret()).update(value).digest("base64url"); }
+/** Signed token for one-click email unsubscribe links. */
+export function unsubscribeToken(email: string) { return sign(`unsubscribe:${email.toLowerCase()}`); }
+export function unsubscribeTokenValid(email: string, token: string) { return safeEqual(unsubscribeToken(email), token); }
 function safeEqual(a: string, b: string) {
   const left = Buffer.from(a); const right = Buffer.from(b);
   return left.length === right.length && timingSafeEqual(left, right);

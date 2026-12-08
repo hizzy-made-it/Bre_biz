@@ -5,22 +5,21 @@ import "./brand.css";
 import { SITE_URL } from "@/lib/site-url";
 
 export const metadata: Metadata = {
-  title: "Wander & Revel Event Services | A Place for Every Story.",
-  description: "A Place for Every Story. Thoughtful wedding coordination, mobile bartending, private events, styling, and customized event support.",
+  title: { default: "Wander & Revel Event Services | Minnesota & Beyond", template: "%s | Wander & Revel Event Services" },
+  description: "A Place for Every Story. Personalized mobile bartending, wedding and event coordination, officiant services, décor and rentals, private and corporate events, and community markets in Minnesota & Beyond.",
   metadataBase: new URL(SITE_URL),
-  alternates: { canonical: "/" },
-  openGraph: {
+    openGraph: {
     type: "website",
     url: "/",
     siteName: "Wander & Revel Event Services",
-    title: "Wander & Revel Event Services | A Place for Every Story.",
-    description: "Thoughtful wedding coordination, mobile bartending, private events, styling, and customized event support.",
+    title: "Wander & Revel Event Services | Minnesota & Beyond",
+    description: "A Place for Every Story. Personalized event services in Minnesota & Beyond.",
     images: [{ url: "/images/wander-revel-logo.png", alt: "Wander & Revel Event Services" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Wander & Revel Event Services | A Place for Every Story.",
-    description: "Thoughtful wedding coordination, mobile bartending, private events, styling, and customized event support.",
+    title: "Wander & Revel Event Services | Minnesota & Beyond",
+    description: "A Place for Every Story. Personalized event services in Minnesota & Beyond.",
     images: ["/images/wander-revel-logo.png"],
   },
   // PNG favicon and Apple touch icon come from app/icon.tsx and app/apple-icon.tsx.
@@ -31,7 +30,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#F7F3EA",
+  themeColor: "#FFFFFF",
 };
 
 export default function RootLayout({

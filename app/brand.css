@@ -671,20 +671,3 @@ html[data-theme="dark"] { --wr-olive: #3e4430; --wr-olive-dark: #2f3424; }
 @media (prefers-reduced-motion: reduce) { .wr-strip-card img, .wr-photo img { transition: none; } }
 
 /* Maintenance / coming soon page (MAINTENANCE_MODE=on) */
-.mx-page { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 48px 20px; background: linear-gradient(rgba(247,243,234,.86), rgba(247,243,234,.92)), url(/images/wr/candelabra-table.webp) center/cover no-repeat; color: #292a27; text-align: center; }
-.mx-card { width: 100%; max-width: 620px; background: rgba(255,253,248,.94); border: 1px solid #ddd4c5; border-radius: 4px; padding: 44px 32px 40px; box-shadow: 0 18px 50px rgba(41,42,39,.12); }
-.mx-logo { width: 210px; height: auto; margin: 0 auto 22px; display: block; }
-.mx-eyebrow { font-family: 'DM Sans', sans-serif; font-size: 13px; letter-spacing: .3em; text-transform: uppercase; color: #555c3d; margin: 0 0 12px; }
-.mx-title { font-family: 'Gloock', Georgia, serif; font-weight: 400; font-size: clamp(28px, 5vw, 40px); line-height: 1.15; color: #3f472e; margin: 0 0 10px; }
-.mx-script { font-family: 'Great Vibes', 'Brush Script MT', cursive; font-size: 30px; color: #b49a6a; margin: 0 0 18px; }
-.mx-copy { font-family: Georgia, 'Times New Roman', serif; font-size: 17px; line-height: 1.7; color: #292a27; max-width: 46ch; margin: 0 auto 26px; }
-.mx-contact { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 20px; }
-.mx-button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 12px 22px; background: #4f5636; color: #f7f3ea; border: 1px solid #4f5636; border-radius: 2px; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; text-decoration: none; transition: background .2s ease, color .2s ease; }
-.mx-button:hover, .mx-button:focus-visible { background: #3e4430; }
-.mx-button-ghost { background: transparent; color: #4f5636; text-transform: none; letter-spacing: .04em; font-size: 15px; }
-.mx-button-ghost:hover, .mx-button-ghost:focus-visible { background: #4f5636; color: #f7f3ea; }
-.mx-social { font-family: 'DM Sans', sans-serif; font-size: 15px; letter-spacing: .08em; margin: 0 0 8px; }
-.mx-social a { color: #555c3d; text-decoration: underline; text-underline-offset: 4px; }
-.mx-area { font-family: Georgia, serif; font-size: 14px; color: #626658; margin: 6px 0 0; }
-.mx-foot { font-family: 'DM Sans', sans-serif; font-size: 13px; color: #626658; margin: 0; }
-@media (prefers-reduced-motion: reduce) { .mx-button { transition: none; } }
