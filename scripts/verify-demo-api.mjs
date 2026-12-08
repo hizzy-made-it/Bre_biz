@@ -117,7 +117,7 @@ assert.equal((await submit({ ...inquiryForm }, { files: [new File(['nope'], 'x.j
 const pdf = new File(['%PDF-1.4 synthetic'], 'ideas.pdf', { type: 'application/pdf' });
 const firstForm = await submit(inquiryForm, { files: [pdf] });
 assert.equal(firstForm.status, 200, JSON.stringify(firstForm.data)); assert.match(firstForm.data.ref, /^WR-[A-Z0-9]{8}$/); ok('inquiry form stored with reference');
-assert.equal((await submit(inquiryForm)).data.ref, firstForm.data.ref); ok('duplicate submission not stored twice');
+assert.equal((await submit(inquiryForm, { files: [pdf] })).data.ref, firstForm.data.ref); ok('duplicate submission not stored twice');
 assert.equal((await submit({ kind: 'newsletter', email: 'news@example.test' })).status, 400); ok('newsletter needs explicit opt-in');
 site = (await call('/api/site')).data;
 assert.equal(site.submissions, undefined); assert.doesNotMatch(JSON.stringify(site), /form@example\.test/); ok('public data has no submissions');
@@ -126,6 +126,12 @@ assert.equal(stored.answers['officiant.style'], undefined, 'deselected service a
 const [file] = stored.answers.attachments[0].split('|');
 assert.equal((await call(`/api/admin/attachment/${file}`)).status, 401); assert.equal((await call(`/api/admin/attachment/${file}`, { cookie: admin })).status, 200); ok('attachments private to admin');
 assert.equal((await call('/api/admin/submissions')).status, 401); assert.match((await call('/api/admin/submissions', { cookie: admin })).data, /Form Tester/); ok('CSV export needs admin');
+assert.notEqual((await submit({ ...inquiryForm, phone: '555-0100' })).data.ref, firstForm.data.ref); ok('changed resubmission is stored, not treated as duplicate');
+const big = await fetch(origin + '/api/submit', { method: 'POST', duplex: 'half', headers: { Origin: origin, 'Content-Type': 'multipart/form-data; boundary=x' }, body: new ReadableStream({ start(c) { const chunk = new Uint8Array(1024 * 1024); for (let i = 0; i < 30; i++) c.enqueue(chunk); c.close(); } }) });
+assert.equal(big.status, 413); ok('oversized streamed body refused');
+current = (await call('/api/admin', { cookie: admin })).data;
+await act('deleteSubmission', { id: stored.id });
+assert.equal((await call(`/api/admin/attachment/${file}`, { cookie: admin })).status, 404); ok('deleting a submission removes its uploads');
 for (const page of ['/about', '/services/mobile-bartending', '/faq', '/contact', '/gallery', '/events', '/partnerships']) assert.equal((await call(page)).status, 200, page);
 assert.equal((await call('/no-such-page')).status, 404); ok('public pages render and missing pages return 404');
 console.log(`All ${step} site checks passed.`);

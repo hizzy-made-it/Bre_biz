@@ -2,6 +2,9 @@ import { changeSite, isRecord, loadSite, updateState, ValidationError, VersionCo
 import { isAdmin } from "@/lib/auth";
 import { json, readJson, sameOriginOr403 } from "@/lib/http";
 import type { DemoActionRequest } from "@/lib/demo-types";
+import { rmSync } from "node:fs";
+import { join } from "node:path";
+import { attachmentDir } from "@/lib/media";
 export const runtime = "nodejs";
 
 export async function GET() {
@@ -20,7 +23,17 @@ export async function POST(request: Request) {
   if (!isRecord(input) || typeof input.action !== "string" || !isRecord(input.payload) || !Number.isSafeInteger(input.version))
     return json({ error: "Expected action, payload and version" }, 400);
   try {
-    const result = changeSite((state) => updateState(state, input as DemoActionRequest), input.version as number);
+    let removedFiles: string[] = [];
+    const result = changeSite((state) => {
+      if (input.action === "deleteSubmission") {
+        const target = state.submissions.find((item) => item.id === (input.payload as Record<string, unknown>).id);
+        const list = target?.answers.attachments;
+        removedFiles = Array.isArray(list) ? list.map((a) => a.split("|")[0]).filter((name) => /^[0-9a-f-]{36}\.(jpg|png|pdf)$/.test(name)) : [];
+      }
+      return updateState(state, input as DemoActionRequest);
+    }, input.version as number);
+    // Deleted submissions take their private uploads with them, once the record removal is saved.
+    for (const name of removedFiles) { try { rmSync(join(attachmentDir(), name), { force: true }); } catch { /* already gone */ } }
     return json({ ...result, stripeReady: Boolean(process.env.STRIPE_SECRET_KEY) });
   } catch (error) {
     if (error instanceof ValidationError) return json({ error: error.message }, 400);

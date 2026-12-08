@@ -111,8 +111,16 @@ export function buildSubmission(kind: SubmissionKind, raw: Record<string, unknow
 }
 
 function finish(base: Pick<Submission, "kind" | "name" | "email" | "phone" | "services" | "answers" | "inquiryConsent" | "marketingConsent">): Submission {
-  const fingerprint = createHash("sha256").update(JSON.stringify([base.kind, base.email, base.name, base.services, base.answers])).digest("hex").slice(0, 32);
-  return { ...base, id: randomUUID(), ref: referenceCode(), status: "New", createdAt: new Date().toISOString(), emailedAt: "", fingerprint };
+  const submission: Submission = { ...base, id: randomUUID(), ref: referenceCode(), status: "New", createdAt: new Date().toISOString(), emailedAt: "", fingerprint: "" };
+  submission.fingerprint = fingerprintOf(submission, []);
+  return submission;
+}
+
+/** Everything the visitor sent, including consents and the content of any uploads. */
+export function fingerprintOf(s: Submission, fileHashes: string[]): string {
+  return createHash("sha256")
+    .update(JSON.stringify([s.kind, s.email, s.name, s.phone, s.services, s.answers, s.inquiryConsent, s.marketingConsent, [...fileHashes].sort()]))
+    .digest("hex").slice(0, 32);
 }
 
 /** A repeat of the same submission within ten minutes (double click, refresh) is not stored twice. */

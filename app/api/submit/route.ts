@@ -1,11 +1,11 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { changeSite, isRecord } from "@/lib/site-store";
 import { clientKey, recordFailure, tooManyAttempts } from "@/lib/auth";
 import { json, sameOriginOr403 } from "@/lib/http";
 import { attachmentDir, sniffImage } from "@/lib/media";
-import { buildSubmission, findDuplicate, SubmissionError } from "@/lib/wr/submissions";
+import { buildSubmission, findDuplicate, fingerprintOf, SubmissionError } from "@/lib/wr/submissions";
 import { sendSubmissionEmails } from "@/lib/wr/email";
 import type { Submission, SubmissionKind } from "@/lib/demo-types";
 export const runtime = "nodejs";
@@ -13,6 +13,26 @@ export const runtime = "nodejs";
 const KINDS: SubmissionKind[] = ["inquiry", "partnership", "vendor", "newsletter"];
 const MAX_FILES = 3;
 const MAX_FILE_BYTES = 8 * 1024 * 1024;
+const MAX_BODY_BYTES = MAX_FILES * MAX_FILE_BYTES + 256 * 1024;
+
+/** Reads at most MAX_BODY_BYTES of the actual body, whatever Content-Length claims (or omits). */
+async function readLimited(request: Request): Promise<Uint8Array<ArrayBuffer> | null> {
+  if (!request.body) return new Uint8Array();
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_BODY_BYTES) { await reader.cancel(); return null; }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  return bytes;
+}
 
 function sniffAttachment(bytes: Uint8Array): string | null {
   const image = sniffImage(bytes);
@@ -25,13 +45,17 @@ function sniffAttachment(bytes: Uint8Array): string | null {
 export async function POST(request: Request) {
   const blocked = sameOriginOr403(request);
   if (blocked) return blocked;
-  const declared = Number(request.headers.get("content-length") ?? 0);
-  if (declared > MAX_FILES * MAX_FILE_BYTES + 256 * 1024) return json({ error: "Your files are too large. Please keep uploads under 8 MB each." }, 413);
   const bucket = `submit:${clientKey(request)}`;
   if (tooManyAttempts(bucket, 12)) return json({ error: "Too many submissions from this connection. Please try again later." }, 429);
+  recordFailure(bucket); // every attempt counts toward the limit, accepted or not
+  const tooLarge = () => json({ error: "Your files are too large. Please keep uploads under 8 MB each." }, 413);
+  if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) return tooLarge();
+  const bytes = await readLimited(request);
+  if (!bytes) return tooLarge();
 
   let form: FormData;
-  try { form = await request.formData(); } catch { return json({ error: "We couldn't read the form. Please try again." }, 400); }
+  try { form = await new Response(bytes as Uint8Array<ArrayBuffer>, { headers: { "Content-Type": request.headers.get("content-type") ?? "" } }).formData(); }
+  catch { return json({ error: "We couldn't read the form. Please try again." }, 400); }
   let raw: unknown;
   try { raw = JSON.parse(String(form.get("data") ?? "")); } catch { return json({ error: "We couldn't read the form. Please try again." }, 400); }
   if (!isRecord(raw)) return json({ error: "We couldn't read the form. Please try again." }, 400);
@@ -58,6 +82,7 @@ export async function POST(request: Request) {
     if (!ext) return json({ error: `${file.name} isn't a JPG, PNG or PDF.` }, 400);
     prepared.push({ name: `${randomUUID()}.${ext}`, bytes, original: file.name.slice(0, 120) });
   }
+  submission.fingerprint = fingerprintOf(submission, prepared.map((f) => createHash("sha256").update(f.bytes).digest("hex")));
 
   let saved: Submission;
   let duplicate = false;
@@ -75,7 +100,6 @@ export async function POST(request: Request) {
   } catch {
     return json({ error: "We couldn't save your submission. Please try again or email us directly." }, 500);
   }
-  recordFailure(bucket); // counts submissions for rate limiting
 
   // Stored first; email is best-effort and never blocks the confirmation.
   if (!duplicate && (await sendSubmissionEmails(saved!))) {
