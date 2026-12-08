@@ -3,18 +3,24 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { RentalItem } from "@/lib/wr/cms-types";
 
+/** Matches the décor wishlist field the inquiry form accepts (2,000 characters). */
+const MAX_WISHLIST_CHARS = 2000;
+
 /** Rental listings with a wishlist. Requesting items starts a décor inquiry; nothing is reserved automatically. */
 export function RentalCatalog({ items }: { items: RentalItem[] }) {
   const router = useRouter();
   const categories = [...new Set(items.map((i) => i.category))];
   const [active, setActive] = useState("All");
   const [wish, setWish] = useState<Record<string, number>>({});
+  const [tooLong, setTooLong] = useState(false);
   const shown = active === "All" ? items : items.filter((i) => i.category === active);
   const chosen = items.filter((i) => wish[i.id]);
-  const setQty = (id: string, qty: number) => setWish((w) => { const next = { ...w }; if (qty > 0) next[id] = qty; else delete next[id]; return next; });
+  const setQty = (id: string, qty: number) => { setTooLong(false); setWish((w) => { const next = { ...w }; if (qty > 0) next[id] = qty; else delete next[id]; return next; }); };
   const request = () => {
     const lines = chosen.map((i) => `${wish[i.id]} × ${i.name}${i.sku ? ` (${i.sku})` : ""}`).join("\n");
-    router.push(`/contact?service=decor&items=${encodeURIComponent(lines.slice(0, 1900))}`);
+    // Never cut a wishlist short: if it won't fit in one request, say so instead of dropping items.
+    if (lines.length > MAX_WISHLIST_CHARS) { setTooLong(true); return; }
+    router.push(`/contact?service=decor&items=${encodeURIComponent(lines)}`);
   };
   return (
     <>
@@ -52,6 +58,7 @@ export function RentalCatalog({ items }: { items: RentalItem[] }) {
         <h2 style={{ fontSize: 22 }}>Your Wishlist{chosen.length ? ` (${chosen.length})` : ""}</h2>
         {chosen.length ? <>
           <ul className="s-list">{chosen.map((i) => <li key={i.id}>{wish[i.id]} × {i.name}</li>)}</ul>
+          {tooLong && <p className="s-alert" role="alert" style={{ marginTop: 12 }}>Your wishlist is too long to send in one request. Please remove a few items and send them in a second request, or mention them in your notes.</p>}
           <div className="s-actions" style={{ marginTop: 16 }}><button type="button" className="s-btn" onClick={request}>Request Availability</button></div>
           <p className="s-muted" style={{ marginTop: 10, fontSize: 14 }}>A request isn&rsquo;t a reservation. We&rsquo;ll confirm availability, pricing and terms with you.</p>
         </> : <p style={{ marginTop: 8 }}>Add items to ask about availability for your date.</p>}

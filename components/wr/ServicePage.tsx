@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { type Service } from "@/lib/wr/content";
+import { COMPASS_COLLECTIONS, type Service } from "@/lib/wr/content";
 import { FaqList, FaqSchema } from "./Faq";
 
 /** Shared editorial layout for all six service pages (spec §6). */
@@ -26,7 +26,7 @@ export function ServicePage({ service, introTop, afterRows, extrasNode, ctaHref 
       <section className="s-section" aria-labelledby="rows-title">
         <div className="s-wrap">
           <h2 id="rows-title" className="s-heading">{service.rowsTitle}</h2>
-          {service.rows.map((row) => (
+          {service.rows.map((row, index) => (
             <article key={row.label} className={row.image ? "s-row" : "s-row no-image"}>
               {row.image && <img src={row.image} alt={row.alt ?? ""} loading="lazy" width={800} height={1000} />}
               <div>
@@ -34,7 +34,7 @@ export function ServicePage({ service, introTop, afterRows, extrasNode, ctaHref 
                 <p className="s-subtitle">{row.title}</p>
                 <p>{row.body}</p>
                 {row.items && <ul className="s-list cols">{row.items.map((i) => <li key={i}>{i}</li>)}</ul>}
-                {service.key === "bartending" && <p><Link className="s-link" href={`/contact?service=bartending&collection=${encodeURIComponent(row.label)}`}>Ask about {row.label}</Link></p>}
+                {service.key === "bartending" && COMPASS_COLLECTIONS[index] && <p><Link className="s-link" href={`/contact?service=bartending&collection=${encodeURIComponent(COMPASS_COLLECTIONS[index])}`}>Ask about {row.label}</Link></p>}
               </div>
             </article>
           ))}

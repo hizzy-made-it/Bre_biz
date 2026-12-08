@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { InquiryForm } from "@/components/wr/InquiryForm";
-import { BRAND, SERVICES } from "@/lib/wr/content";
+import { BRAND, COMPASS_COLLECTIONS, SERVICES } from "@/lib/wr/content";
 
 export const metadata: Metadata = { title: { absolute: "Contact & Inquiry | Wander & Revel Event Services" }, description: "Tell us about your celebration. Inquiries are welcome from Minnesota & Beyond.", alternates: { canonical: "/contact" } };
 
-const COLLECTIONS = ["The North Collection", "The East Collection", "The South Collection", "The West Collection"];
+const COLLECTIONS: readonly string[] = COMPASS_COLLECTIONS;
 
 export default async function Contact({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const q = await searchParams;

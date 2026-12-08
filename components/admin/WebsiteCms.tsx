@@ -24,6 +24,12 @@ function useSaver(mutate: Mutate, onNotice: (t: string) => void) {
 const Field = ({ label, children, full }: { label: string; children: React.ReactNode; full?: boolean }) => <label className={full ? "field full-width" : "field"}>{label}{children}</label>;
 const lines = (v: string) => v.split("\n").map((s) => s.trim()).filter(Boolean);
 
+/** One-item-per-line textarea that keeps the raw text while typing and only normalizes what it reports upward. */
+function ListArea({ label, value, onChange, rows = 6 }: { label: string; value: string[]; onChange: (items: string[]) => void; rows?: number }) {
+  const [raw, setRaw] = useState(() => value.join("\n"));
+  return <Field label={label} full><textarea rows={rows} value={raw} onChange={(e) => { setRaw(e.target.value); onChange(lines(e.target.value)); }} /></Field>;
+}
+
 // ---------------------------------------------------------------------------
 // Rentals
 // ---------------------------------------------------------------------------
@@ -184,13 +190,13 @@ function ServiceCopyEditor({ slug, state, mutate, busy, onNotice }: Props & { sl
           <Field label="Label (shown in capitals)"><input value={r.label} onChange={(e) => setRow(i, { label: e.target.value })} /></Field>
           <Field label="Title"><input value={r.title} onChange={(e) => setRow(i, { title: e.target.value })} /></Field>
           <Field label="Text" full><textarea value={r.body} onChange={(e) => setRow(i, { body: e.target.value })} /></Field>
-          <Field label="Inclusions (one per line)" full><textarea rows={6} value={r.items.join("\n")} onChange={(e) => setRow(i, { items: lines(e.target.value) })} /></Field>
+          <ListArea label="Inclusions (one per line)" value={r.items} onChange={(items) => setRow(i, { items })} />
           <div className="full-width"><ImageField label="Section photo" value={r.image} onChange={(p) => setRow(i, { image: p })} allowEmpty /></div>
         </div>
       </div>)}
       {c.extras.length > 0 || slug === "mobile-bartending" || slug === "wedding-event-coordination" || slug === "wedding-officiant"
-        ? <Field label="Thoughtful extras (one per line)" full><textarea rows={6} value={c.extras.join("\n")} onChange={(e) => set("extras", lines(e.target.value))} /></Field> : null}
-      <Field label="Scope notes (one paragraph per line)" full><textarea rows={4} value={c.scope.join("\n")} onChange={(e) => set("scope", lines(e.target.value))} /></Field>
+        ? <ListArea label="Thoughtful extras (one per line)" value={c.extras} onChange={(v) => set("extras", v)} /> : null}
+      <ListArea label="Scope notes (one paragraph per line)" rows={4} value={c.scope} onChange={(v) => set("scope", v)} />
       <Field label="Closing headline" full><input value={c.ctaTitle} onChange={(e) => set("ctaTitle", e.target.value)} /></Field>
       <h3 className="full-width" style={{ fontSize: 20 }}>FAQs</h3>
       <FaqFields items={c.faqs} onChange={(faqs) => set("faqs", faqs)} />
