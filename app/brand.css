@@ -507,11 +507,14 @@ html[data-theme="dark"] { --wr-olive: #3e4430; --wr-olive-dark: #2f3424; }
 .wr-banner.centered .wr-script { font-size: clamp(28px, 3.4vw, 42px); margin: 6px 0 0; }
 
 /* Home */
-.wr-service-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
-.wr-strip-card { display: flex; flex-direction: column; gap: 14px; color: var(--ink); text-align: center; }
-.wr-strip-card img { width: 100%; aspect-ratio: 1.55; height: auto; object-fit: cover; transition: transform .4s var(--ease-out); }
-.wr-strip-card:hover img { transform: scale(1.03); }
-.wr-strip-card span { font-family: var(--wr-serif); font-size: 18px; line-height: 1.3; }
+.wr-service-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 16px; position: relative; z-index: 1; }
+.wr-strip-card { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line); background: var(--cream); color: var(--ink); }
+.wr-strip-card img { width: 100%; aspect-ratio: 1.55; height: auto; object-fit: cover; display: block; }
+.wr-strip-copy { padding: 16px; display: flex; flex-direction: column; flex: 1; gap: 8px; overflow-wrap: anywhere; }
+.wr-strip-copy h3 { font-family: var(--wr-serif); color: var(--heading); font-weight: 400; font-size: 20px; line-height: 1.25; margin: 0; }
+.wr-strip-copy p { font-size: 14px; line-height: 1.55; margin: 0; }
+.wr-strip-inquire { display: inline-flex; align-items: center; gap: 8px; width: fit-content; max-width: 100%; padding: 4px 0; min-height: 44px; margin-top: auto; background: none; border: 0; color: var(--ink); cursor: pointer; text-align: left; }
+.wr-strip-inquire:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 .wr-home-services .wr-sprig.corner { left: -10px; bottom: 0; }
 .wr-split-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; margin-bottom: 28px; }
 .wr-split-heading h2 { font-size: clamp(32px, 3.4vw, 46px); color: var(--heading); margin: 0; }
@@ -620,7 +623,6 @@ html[data-theme="dark"] { --wr-olive: #3e4430; --wr-olive-dark: #2f3424; }
 @media (max-width: 1100px) {
   .site-header .nav { gap: 22px; }
   .site-header > .brand-logo-link { width: 170px; }
-  .wr-service-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .wr-service-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wr-inquiry, .wr-gallery-layout { grid-template-columns: 1fr; }
   .wr-feature-panel { position: static; }
@@ -643,8 +645,14 @@ html[data-theme="dark"] { --wr-olive: #3e4430; --wr-olive-dark: #2f3424; }
   .wr-banner-copy { padding: 120px 6% 34px; }
   .wr-banner.centered .wr-banner-copy, .wr-banner.dark .wr-banner-copy { padding: 70px 6%; }
   .wr-banner.dark .wr-banner-copy p { font-size: 18px; }
-  .wr-service-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .wr-service-strip .wr-strip-card:last-child { grid-column: 1 / -1; }
+  .wr-hero.home .wr-hero-copy { padding: 30px 6% 24px; }
+  .wr-hero.home .wr-hero-image { order: 0; min-height: clamp(180px, 52vw, 320px); }
+  .wr-hero.home .wr-hero-image::before { content: none; }
+  .wr-hero.home .wr-actions { gap: 10px; margin-top: 20px; }
+  .wr-service-strip { grid-template-columns: 1fr; }
+  .wr-strip-card { display: grid; grid-template-columns: minmax(80px, 32%) minmax(0, 1fr); }
+  .wr-strip-card img { height: 100%; min-height: 120px; aspect-ratio: auto; }
+  .wr-strip-copy { padding: 12px; }
   .wr-split-heading { flex-direction: column; align-items: flex-start; gap: 12px; }
   .wr-photo-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wr-feature { grid-template-columns: 1fr; }
@@ -668,7 +676,7 @@ html[data-theme="dark"] { --wr-olive: #3e4430; --wr-olive-dark: #2f3424; }
   .wr-next li:first-child { border-top: 0; }
   .wr-script { font-size: 26px; }
 }
-@media (prefers-reduced-motion: reduce) { .wr-strip-card img, .wr-photo img { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .wr-photo img { transition: none; } }
 
 /* Maintenance / coming soon page (MAINTENANCE_MODE=on) */
 .mx-page { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 48px 20px; background: linear-gradient(rgba(247,243,234,.86), rgba(247,243,234,.92)), url(/images/wr/candelabra-table.webp) center/cover no-repeat; color: #292a27; text-align: center; }

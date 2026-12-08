@@ -49,25 +49,31 @@ function CtaBand({ title, body, button, onClick }: { title: string; body: string
 
 export function BrandHome({ book, site, photos, onOpen }: PageProps & PhotoProps) {
   const c = (key: string) => readContent(site.content, key);
-  const fallback = site.services[0]?.title ?? '';
   const strip = photos.slice(0, 4);
   return <>
     <section className="wr-hero home" aria-labelledby="home-title">
       <div className="wr-hero-copy">
+        <Eyebrow>Wander &amp; Revel Event Services</Eyebrow>
         <h1 id="home-title"><Headline text={c('home.title')} /></h1>
         <Swash />
         <p className="wr-spaced">{c('home.lead').split(/(?<=\.)\s+/).map((line, i) => <span key={i}>{line}</span>)}</p>
         <p>{c('home.body')}</p>
-        <div className="wr-actions"><button className="wr-button" onClick={() => book(fallback)}>Let’s plan your event</button><a className="wr-button outline" href="#services">Explore our services</a></div>
+        <div className="wr-actions"><button className="wr-button" onClick={() => book('')}>Let’s plan your event</button><a className="wr-button outline" href="#services">Explore our services</a></div>
       </div>
       <div className="wr-hero-image"><img src={c('home.heroImage')} alt={c('home.heroCaption')} width={1600} height={1068} fetchPriority="high" /></div>
     </section>
     <section className="wr-section wr-home-services" aria-labelledby="home-services-title">
       <h2 id="home-services-title" className="wr-rule-title">Our services</h2>
-      <div className="wr-service-strip">{site.services.slice(0, 5).map(service => <a key={service.title} href="#services" className="wr-strip-card">
+      <div className="wr-service-strip">{site.services.slice(0, 5).map(service => <article key={service.title} className="wr-strip-card">
         <img src={service.image || c('services.image')} alt="" loading="lazy" />
-        <span>{service.title}</span>
-      </a>)}</div>
+        <div className="wr-strip-copy">
+          <h3>{service.title}</h3>
+          {service.description && <p>{service.description}</p>}
+          <button type="button" className="quiet-link wr-strip-inquire" onClick={() => book(service.title)}>
+            Inquire<span className="sr-only"> about {service.title}</span><ArrowRight size={16} aria-hidden="true" />
+          </button>
+        </div>
+      </article>)}</div>
       <div className="wr-center"><a className="wr-button" href="#services">View all services</a></div>
       <Sprig className="corner" />
     </section>
@@ -82,7 +88,7 @@ export function BrandHome({ book, site, photos, onOpen }: PageProps & PhotoProps
       <div className="wr-photo-strip">{strip.map((item, i) => <button key={item.id} className="wr-photo" onClick={() => onOpen(strip, i)} aria-label={`Enlarge photo: ${item.title}`}><img src={item.image} alt={item.title} loading="lazy" /></button>)}</div>
       <div className="wr-center"><a className="wr-button outline" href="#gallery">See the gallery</a></div>
     </section>}
-    <CtaBand title={c('invite.title')} body={c('invite.body')} button="Inquire about your event" onClick={() => book(fallback)} />
+    <CtaBand title={c('invite.title')} body={c('invite.body')} button="Inquire about your event" onClick={() => book('')} />
   </>;
 }
 
