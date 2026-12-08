@@ -25,9 +25,28 @@ const VENDOR: FieldDef[] = [
   { key: "location", label: "Location", auto: "address-level2" },
 ];
 
-/** Partnership inquiry and vendor interest list forms. */
-export function ContactForm({ kind, submitLabel }: { kind: "partnership" | "vendor"; submitLabel: string }) {
-  const fields = kind === "partnership" ? PARTNERSHIP : VENDOR;
+const APPLICATION: FieldDef[] = [
+  { key: "name", label: "Your name", required: true, auto: "name" },
+  { key: "businessName", label: "Business name", required: true, auto: "organization" },
+  { key: "email", label: "Email", type: "email", required: true, auto: "email" },
+  { key: "phone", label: "Phone", type: "tel", auto: "tel" },
+  { key: "product", label: "What you sell", required: true },
+  { key: "location", label: "Where you're based", auto: "address-level2" },
+  { key: "website", label: "Website", type: "url" },
+  { key: "social", label: "Instagram or other social link" },
+  { key: "boothNeeds", label: "Booth needs (power, table, space)", type: "textarea", full: true },
+  { key: "notes", label: "Anything else we should know?", type: "textarea", full: true },
+];
+
+/** Vendor application for one published event with applications open. */
+export function ApplicationForm({ eventId, hasTerms }: { eventId: string; hasTerms: boolean }) {
+  return <ContactForm kind="application" submitLabel="Submit My Application" eventId={eventId} hasTerms={hasTerms} />;
+}
+
+/** Partnership inquiry, vendor interest list and event application forms. */
+export function ContactForm({ kind, submitLabel, eventId, hasTerms }: { kind: "partnership" | "vendor" | "application"; submitLabel: string; eventId?: string; hasTerms?: boolean }) {
+  const fields = kind === "partnership" ? PARTNERSHIP : kind === "vendor" ? VENDOR : APPLICATION;
+  const [terms, setTerms] = useState(false);
   const [v, setV] = useState<Record<string, string>>({});
   const [consent, setConsent] = useState(false);
   const [marketing, setMarketing] = useState(false);
@@ -45,11 +64,13 @@ export function ContactForm({ kind, submitLabel }: { kind: "partnership" | "vend
     if (missing) return fail(`Please enter your ${missing.label.toLowerCase()}.`, missing.key);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email ?? "")) return fail("Please enter a valid email address.", "email");
     if (v.website && !/^https?:\/\/\S+$/i.test(v.website)) return fail("Please enter the full website link, starting with https://", "website");
+    if (kind === "application" && !terms) return fail(hasTerms ? "Please confirm you've read this event's terms." : "Please confirm you understand an application doesn't guarantee a space.", "terms");
     if (!consent) return fail("Please confirm the acknowledgment so we can reply to you.", "consent");
     setBusy(true); setError("");
     const data: Record<string, unknown> = { kind, inquiryConsent: true, marketingConsent: kind === "partnership" ? marketing : false };
     for (const f of fields) if (!f.showIf || f.showIf(v)) data[f.key] = v[f.key] ?? "";
     data.website_hp = v.website_hp ?? "";
+    if (kind === "application") { data.eventId = eventId; data.agreeTerms = terms; }
     const result = await submitForm(data);
     setBusy(false);
     if (result.ok) { setDone(result.ref); requestAnimationFrame(() => alertRef.current?.focus()); }
@@ -61,6 +82,7 @@ export function ContactForm({ kind, submitLabel }: { kind: "partnership" | "vend
       <strong>{kind === "vendor" ? "You're on the list!" : "Thank you!"}</strong>{" "}
       {kind === "vendor"
         ? "We'll share relevant upcoming applications as they open. Joining the interest list doesn't guarantee a vendor space."
+        : kind === "application" ? "Your application has been received. We'll review it and be in touch; submitting doesn't guarantee a space."
         : "We've received your partnership inquiry and look forward to connecting."}{" "}
       <span className="s-muted">Reference {done}</span>
     </div>
@@ -80,9 +102,13 @@ export function ContactForm({ kind, submitLabel }: { kind: "partnership" | "vend
           </div>
         ))}
       </div>
+      {kind === "application" && <label className="s-check">
+        <input id={id("terms")} type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} />
+        <span>{hasTerms ? "I've read this event's terms, fees and requirements." : "I understand an application doesn't guarantee a vendor space."} *</span>
+      </label>}
       <label className="s-check">
         <input id={id("consent")} type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-        <span>{kind === "vendor"
+        <span>{kind !== "partnership"
           ? <>I&rsquo;d like to receive relevant updates about vendor opportunities and agree to be contacted as described in the <a className="s-link" href="/privacy" target="_blank">privacy notice</a>. Joining doesn&rsquo;t guarantee a vendor space. *</>
           : <>I agree to be contacted about this inquiry as described in the <a className="s-link" href="/privacy" target="_blank">privacy notice</a>. *</>}</span>
       </label>

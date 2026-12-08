@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import { InquiryForm } from "@/components/wr/InquiryForm";
-import { BRAND, SERVICES } from "@/lib/wr/content";
+import { BRAND, COMPASS_COLLECTIONS, SERVICES } from "@/lib/wr/content";
 
 export const metadata: Metadata = { title: { absolute: "Contact & Inquiry | Wander & Revel Event Services" }, description: "Tell us about your celebration. Inquiries are welcome from Minnesota & Beyond.", alternates: { canonical: "/contact" } };
 
-const COLLECTIONS = ["The North Collection", "The East Collection", "The South Collection", "The West Collection"];
+const COLLECTIONS: readonly string[] = COMPASS_COLLECTIONS;
 
 export default async function Contact({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const q = await searchParams;
   const service = typeof q.service === "string" && SERVICES.some((s) => s.key === q.service) ? [q.service] : [];
   const collection = typeof q.collection === "string" && COLLECTIONS.includes(q.collection) ? q.collection : "";
+  const items = typeof q.items === "string" && service[0] === "decor" ? q.items.slice(0, 2000) : "";
   return (
     <>
       <section className="s-section"><div className="s-wrap s-center">
@@ -20,7 +21,7 @@ export default async function Contact({ searchParams }: { searchParams: Promise<
         </p>
       </div></section>
       <section className="s-section"><div className="s-wrap" style={{ maxWidth: 920 }}>
-        <InquiryForm initialServices={service} initialTier={collection} />
+        <InquiryForm initialServices={service} initialTier={collection} initialItems={items} />
       </div></section>
     </>
   );

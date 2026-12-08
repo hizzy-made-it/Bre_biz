@@ -4,7 +4,7 @@ import { ArrowDownToLine, Trash2 } from "lucide-react";
 import { SUBMISSION_STATUSES, type DemoState, type Submission, type SubmissionStatus } from "@/lib/demo-types";
 import { dateLabel } from "./format";
 
-const KIND_LABEL: Record<Submission["kind"], string> = { inquiry: "Inquiry", partnership: "Partnership", vendor: "Vendor interest", newsletter: "Email signup" };
+const KIND_LABEL: Record<Submission["kind"], string> = { inquiry: "Inquiry", partnership: "Partnership", vendor: "Vendor interest", application: "Vendor application", newsletter: "Email signup" };
 const SERVICE_LABEL: Record<string, string> = { bartending: "Mobile Bartending", coordination: "Wedding & Event Coordination", "private-corporate": "Private & Corporate Events", officiant: "Wedding Officiant Services", decor: "Décor, Styling & Event Rentals", markets: "Markets & Community Events", unsure: "Not sure yet" };
 
 /** Website form submissions (spec Dec 8 2026): status pipeline, full answers, private attachments and CSV export. */
@@ -24,7 +24,7 @@ export function SubmissionsSheet({ state, mutate, busy, onNotice }: { state: Dem
     </div>
     {error && <div className="form-error" role="alert">{error}</div>}
     <div className="filter-tabs" role="group" aria-label="Filter by form">
-      {(["all", "inquiry", "partnership", "vendor", "newsletter"] as const).map((k) => <button key={k} className={filter === k ? "active" : ""} aria-pressed={filter === k} onClick={() => setFilter(k)}>{k === "all" ? "All" : KIND_LABEL[k]} ({k === "all" ? state.submissions.length : state.submissions.filter((s) => s.kind === k).length})</button>)}
+      {(["all", "inquiry", "partnership", "vendor", "application", "newsletter"] as const).map((k) => <button key={k} className={filter === k ? "active" : ""} aria-pressed={filter === k} onClick={() => setFilter(k)}>{k === "all" ? "All" : KIND_LABEL[k]} ({k === "all" ? state.submissions.length : state.submissions.filter((s) => s.kind === k).length})</button>)}
     </div>
     {!list.length ? <p className="muted">No submissions yet.</p> : <div className="table-wrap"><table>
       <thead><tr><th>Received</th><th>Form</th><th>Name</th><th>Services</th><th>Status</th><th>Email sent</th><th></th></tr></thead>
