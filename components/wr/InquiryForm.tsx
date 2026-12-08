@@ -31,13 +31,14 @@ const OFF_EXTRAS = ["Writing our own vows", "Custom script", "Unity ceremony", "
 const DECOR_NEEDS = ["Rentals", "Custom sourcing", "Curated collections", "Styling", "Setup & teardown", "Items to purchase"];
 const MK_TYPES = ["Craft fair or market", "Collaboration", "Girls' night", "Community event", "Vendor coordination", "Market management", "Participating as a vendor", "Sponsorship"];
 
-export function InquiryForm({ initialServices = [], initialTier = "" }: { initialServices?: string[]; initialTier?: string }) {
+export function InquiryForm({ initialServices = [], initialTier = "", initialItems = "" }: { initialServices?: string[]; initialTier?: string; initialItems?: string }) {
   const router = useRouter();
   const [v, setV] = useState<Values>({
     services: initialServices,
     preferredContact: "email",
     dateStatus: "confirmed",
     ...(initialTier ? { "bartending.tier": initialTier } : {}),
+    ...(initialItems ? { "decor.items": initialItems, "decor.needs": ["Rentals"], "decor.mode": "rent" } : {}),
   });
   const [files, setFiles] = useState<File[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});

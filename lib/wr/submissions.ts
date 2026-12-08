@@ -26,6 +26,10 @@ const INQUIRY_FIELDS: Record<string, Field> = {
 const PARTNERSHIP_FIELDS: Record<string, Field> = {
   businessName: text(160), category: text(60), website: text(500), social: text(200), collabType: text(60), description: text(3000),
 };
+const APPLICATION_FIELDS: Record<string, Field> = {
+  eventId: text(100), eventTitle: text(140), businessName: text(160), product: text(300), website: text(500), social: text(200),
+  location: text(120), boothNeeds: text(1000), notes: text(2000),
+};
 const VENDOR_FIELDS: Record<string, Field> = {
   businessName: text(160), product: text(200), website: text(500), location: text(120),
 };
@@ -101,6 +105,12 @@ export function buildSubmission(kind: SubmissionKind, raw: Record<string, unknow
   } else if (kind === "partnership") {
     answers = pickAnswers(raw, PARTNERSHIP_FIELDS, []);
     if (!answers.businessName) throw new SubmissionError("Please enter your business name.");
+  } else if (kind === "application") {
+    answers = pickAnswers(raw, APPLICATION_FIELDS, []);
+    if (!answers.eventId) throw new SubmissionError("This application isn't linked to an event.");
+    if (!answers.businessName) throw new SubmissionError("Please enter your business name.");
+    if (raw.agreeTerms !== true) throw new SubmissionError("Please confirm you've read this event's terms.");
+    answers.agreedToEventTerms = "yes";
   } else if (kind === "vendor") {
     answers = pickAnswers(raw, VENDOR_FIELDS, []);
     if (!answers.businessName) throw new SubmissionError("Please enter your business name.");

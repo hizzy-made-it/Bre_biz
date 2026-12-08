@@ -10,6 +10,7 @@ export default async function Contact({ searchParams }: { searchParams: Promise<
   const q = await searchParams;
   const service = typeof q.service === "string" && SERVICES.some((s) => s.key === q.service) ? [q.service] : [];
   const collection = typeof q.collection === "string" && COLLECTIONS.includes(q.collection) ? q.collection : "";
+  const items = typeof q.items === "string" && service[0] === "decor" ? q.items.slice(0, 2000) : "";
   return (
     <>
       <section className="s-section"><div className="s-wrap s-center">
@@ -20,7 +21,7 @@ export default async function Contact({ searchParams }: { searchParams: Promise<
         </p>
       </div></section>
       <section className="s-section"><div className="s-wrap" style={{ maxWidth: 920 }}>
-        <InquiryForm initialServices={service} initialTier={collection} />
+        <InquiryForm initialServices={service} initialTier={collection} initialItems={items} />
       </div></section>
     </>
   );

@@ -4,20 +4,25 @@ import { notFound } from "next/navigation";
 import { ServicePage } from "@/components/wr/ServicePage";
 import { Compass } from "@/components/wr/Compass";
 import { ContactForm, NewsletterForm } from "@/components/wr/SimpleForms";
-import { DECOR_CUSTOM, DECOR_INSPIRATION_STYLES, MARKETS_STORY, OFFICIANT_JOURNEY, SERVICES, servicePath, serviceBySlug } from "@/lib/wr/content";
+import { DECOR_CUSTOM, DECOR_INSPIRATION_STYLES, MARKETS_STORY, OFFICIANT_JOURNEY, servicePath, serviceBySlug } from "@/lib/wr/content";
+import { serviceWithCopy } from "@/lib/wr/cms";
+import { readState, todayInMinnesota } from "@/lib/wr/state";
+import { EventList } from "@/components/wr/EventList";
 
-export function generateStaticParams() { return SERVICES.map((s) => ({ slug: s.slug })); }
-export const dynamicParams = false;
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const s = serviceBySlug((await params).slug);
-  if (!s) return {};
+  const base = serviceBySlug((await params).slug);
+  if (!base) return {};
+  const s = serviceWithCopy(readState(), base);
   return { title: { absolute: s.seoTitle }, description: s.description, alternates: { canonical: servicePath(s) }, openGraph: { title: s.seoTitle, description: s.description, url: servicePath(s), images: [{ url: s.heroImage }] } };
 }
 
 export default async function Service({ params }: { params: Promise<{ slug: string }> }) {
-  const service = serviceBySlug((await params).slug);
-  if (!service) notFound();
+  const base = serviceBySlug((await params).slug);
+  if (!base) notFound();
+  const state = readState();
+  const service = serviceWithCopy(state, base);
 
   if (service.slug === "mobile-bartending") {
     return <ServicePage service={service} introTop={<Compass />} />;
@@ -45,12 +50,16 @@ export default async function Service({ params }: { params: Promise<{ slug: stri
     } extrasNode={<p style={{ marginTop: 12 }}>{DECOR_CUSTOM}</p>} />;
   }
   if (service.slug === "markets-community-events") {
+    const today = todayInMinnesota();
+    const upcoming = (state?.calendar ?? []).filter((e) => e.published && e.date >= today).sort((a, b) => a.date.localeCompare(b.date));
     return <ServicePage service={service} extrasNode={<p style={{ marginTop: 12 }}>{MARKETS_STORY}</p>} afterRows={
       <>
         <section className="s-section" aria-labelledby="upcoming"><div className="s-wrap"><div className="s-panel s-center">
           <h2 id="upcoming">Upcoming Markets &amp; Events</h2>
-          <p className="s-subtitle" style={{ marginTop: 12 }}>Something Wonderful Is in the Works</p>
-          <p className="s-lead" style={{ marginTop: 8 }}>We only announce confirmed dates. Stay in the Loop and you&rsquo;ll hear first.</p>
+          {upcoming.length ? <div style={{ marginTop: 20, textAlign: "left" }}><EventList events={upcoming} /></div> : <>
+            <p className="s-subtitle" style={{ marginTop: 12 }}>Something Wonderful Is in the Works</p>
+            <p className="s-lead" style={{ marginTop: 8 }}>We only announce confirmed dates. Stay in the Loop and you&rsquo;ll hear first.</p>
+          </>}
           <div style={{ marginTop: 20 }}><NewsletterForm label="Stay in the Loop" /></div>
         </div></div></section>
         <section className="s-section" aria-labelledby="connect"><div className="s-wrap">
