@@ -1,13 +1,16 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site-url";
+import { SERVICES, servicePath } from "@/lib/wr/content";
+import { maintenanceMode } from "@/lib/maintenance";
 
-// The public site is a single page today; add routes here as real pages are added.
+export const dynamic = "force-dynamic";
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    {
-      url: `${SITE_URL}/`,
-      changeFrequency: "weekly",
-      priority: 1,
-    },
+  if (maintenanceMode()) return [{ url: `${SITE_URL}/`, changeFrequency: "weekly", priority: 1 }];
+  const pages: [string, number][] = [
+    ["/", 1], ["/about", 0.8], ...SERVICES.map((s): [string, number] => [servicePath(s), 0.9]),
+    ["/gallery", 0.7], ["/gallery/inspiration", 0.5], ["/rentals", 0.5], ["/events", 0.6], ["/partnerships", 0.5],
+    ["/faq", 0.6], ["/contact", 0.8], ["/privacy", 0.2], ["/terms", 0.2],
   ];
+  return pages.map(([path, priority]) => ({ url: `${SITE_URL}${path}`, changeFrequency: "monthly", priority }));
 }
