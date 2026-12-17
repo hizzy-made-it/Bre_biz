@@ -247,3 +247,4 @@
 /* Buttons beat the scoped link color rule */
 .wrs a.s-btn{color:#fff;text-decoration:none}.wrs a.s-btn.ghost,.wrs a.s-btn.light{color:var(--olive-dark)}.wrs a.s-btn.outline-light{color:#fff}
 .wrs .s-nav>a.s-btn{background:var(--olive-dark);color:#fff;padding:10px 20px}.wrs .s-nav>a.s-btn:hover{background:#3a4531}
+.wrs .site-credit{font-size:13px;white-space:nowrap}.wrs .site-credit a{text-decoration:underline;text-underline-offset:3px}

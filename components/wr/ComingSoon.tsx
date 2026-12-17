@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { BRAND, SERVICES } from "@/lib/wr/content";
 import { InquiryForm } from "./InquiryForm";
 import { ContactForm, NewsletterForm } from "./SimpleForms";
+import { BuildCredit } from "@/components/site/BuildCredit";
 
 type Panel = "inquiry" | "partnership" | null;
 
@@ -41,7 +42,7 @@ export default function ComingSoon() {
           </p>
           <p style={{ marginTop: 6 }}>{BRAND.location}</p>
         </div>
-        <p className="s-center s-muted" style={{ marginTop: 20, fontSize: 14 }}>© {new Date().getFullYear()} {BRAND.name} · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
+        <p className="s-center s-muted" style={{ marginTop: 20, fontSize: 14 }}>© {new Date().getFullYear()} {BRAND.name} · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a><br /><BuildCredit /></p>
       </div>
       <dialog ref={dialog} className="s-modal" aria-labelledby="soon-dialog-title" onClose={() => setPanel(null)}>
         <div className="s-modal-head">

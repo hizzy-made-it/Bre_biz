@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BRAND, SERVICES, servicePath } from "@/lib/wr/content";
+import { BuildCredit } from "@/components/site/BuildCredit";
 
 export function Footer() {
   return (
@@ -38,6 +39,7 @@ export function Footer() {
         <div className="s-footer-bottom">
           <span>© {new Date().getFullYear()} {BRAND.name}</span>
           <span><Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link></span>
+          <BuildCredit />
         </div>
       </div>
     </footer>
