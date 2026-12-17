@@ -215,6 +215,7 @@ The goal is not to control the weather; it is to make a clear choice early enoug
     content: {},
     clients: [],
     payments: [],
+    submissions: [],
   };
 }
 
