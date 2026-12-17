@@ -686,5 +686,8 @@ html[data-theme="dark"] { --wr-olive: #3e4430; --wr-olive-dark: #2f3424; }
 .mx-social { font-family: 'DM Sans', sans-serif; font-size: 15px; letter-spacing: .08em; margin: 0 0 8px; }
 .mx-social a { color: #555c3d; text-decoration: underline; text-underline-offset: 4px; }
 .mx-area { font-family: Georgia, serif; font-size: 14px; color: #626658; margin: 6px 0 0; }
+.site-credit { font-size: 12px; white-space: nowrap; }
+.site-credit a { text-decoration: underline; text-underline-offset: 3px; }
+.mx-foot .site-credit { display: block; margin-top: 8px; }
 .mx-foot { font-family: 'DM Sans', sans-serif; font-size: 13px; color: #626658; margin: 0; }
 @media (prefers-reduced-motion: reduce) { .mx-button { transition: none; } }

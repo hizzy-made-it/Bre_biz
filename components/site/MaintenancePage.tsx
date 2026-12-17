@@ -1,3 +1,4 @@
+import { BuildCredit } from "./BuildCredit";
 import { BrandLogo } from "@/components/BrandLogo";
 import { readContent } from "@/lib/site-defaults";
 
@@ -35,7 +36,10 @@ export default function MaintenancePage({ content }: { content: Record<string, s
         )}
         {area && <p className="mx-area">{area}</p>}
       </div>
-      <p className="mx-foot">© {new Date().getFullYear()} Wander &amp; Revel Event Services</p>
+      <footer className="mx-foot">
+        <span>© {new Date().getFullYear()} Wander &amp; Revel Event Services</span>
+        <BuildCredit />
+      </footer>
     </main>
   );
 }
