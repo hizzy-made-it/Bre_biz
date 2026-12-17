@@ -8,11 +8,12 @@ import { Studio } from "@/components/demo/Studio";
 import { Planner } from "@/components/demo/Planner";
 import { ClientsSheet } from "./ClientsSheet";
 import { SubmissionsSheet } from "./SubmissionsSheet";
+import { CalendarEditor, PageCopyEditor, PartnersEditor, RentalsEditor } from "./WebsiteCms";
 import { MenuEditor } from "./MenuEditor";
-import { ContentEditor, ServicesEditor } from "./ContentEditor";
 import { dateLabel, downloadCsv, money, timeLabel } from "./format";
 
-const TABS = ["Dashboard", "Website submissions", "Clients", "Inquiries", "Event plans", "Menus", "Services & pricing", "Website text & photos", "Gallery", "Journal", "Payments"] as const;
+// Public pages follow the Dec 8 2026 spec; the older "Services & pricing", "Website text & photos" and "Journal" editors no longer feed the public site.
+const TABS = ["Dashboard", "Website submissions", "Clients", "Inquiries", "Event plans", "Page wording", "Gallery", "Rentals", "Upcoming events", "Partners", "Menus", "Payments"] as const;
 type Tab = (typeof TABS)[number];
 
 export default function AdminApp() {
@@ -68,14 +69,15 @@ export default function AdminApp() {
         {!state ? <p className="muted">Loading…</p> : <>
           {tab === "Dashboard" && <Dashboard state={state} stripeReady={stripeReady} go={go} />}
           {tab === "Website submissions" && <SubmissionsSheet state={state} mutate={mutate} busy={busy} onNotice={setNotice} />}
+          {tab === "Page wording" && <PageCopyEditor state={state} mutate={mutate} busy={busy} onNotice={setNotice} />}
+          {tab === "Rentals" && <RentalsEditor state={state} mutate={mutate} busy={busy} onNotice={setNotice} />}
+          {tab === "Upcoming events" && <CalendarEditor state={state} mutate={mutate} busy={busy} onNotice={setNotice} />}
+          {tab === "Partners" && <PartnersEditor state={state} mutate={mutate} busy={busy} onNotice={setNotice} />}
           {tab === "Clients" && <ClientsSheet state={state} mutate={mutate} busy={busy} onNotice={setNotice} openPlan={openPlan} />}
           {tab === "Inquiries" && <Studio key="inq" initialTab="Inquiries" state={state} mutate={mutate} busy={busy} ready onNotice={setNotice} openPlanner={openPlan} onClientCreated={() => go("Clients")} />}
           {tab === "Gallery" && <Studio key="gal" initialTab="Highlights" state={state} mutate={mutate} busy={busy} ready onNotice={setNotice} openPlanner={openPlan} />}
-          {tab === "Journal" && <Studio key="jou" initialTab="Journal" state={state} mutate={mutate} busy={busy} ready onNotice={setNotice} openPlanner={openPlan} />}
           {tab === "Event plans" && <Planner state={state} mutate={mutate} busy={busy} ready selectedId={planId} onSelect={setPlanId} onNotice={setNotice} book={() => go("Clients")} />}
           {tab === "Menus" && <MenuEditor state={state} mutate={mutate} busy={busy} onNotice={setNotice} />}
-          {tab === "Services & pricing" && <ServicesEditor state={state} mutate={mutate} busy={busy} onNotice={setNotice} />}
-          {tab === "Website text & photos" && <ContentEditor state={state} mutate={mutate} busy={busy} onNotice={setNotice} />}
           {tab === "Payments" && <Payments state={state} mutate={mutate} busy={busy} stripeReady={stripeReady} onNotice={setNotice} />}
         </>}
       </main>

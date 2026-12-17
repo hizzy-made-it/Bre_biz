@@ -30,6 +30,7 @@ import {
   type ServiceItem,
   type Submission,
 } from "./demo-types";
+import { EMPTY_COPY, type CalendarEvent, type Partner, type RentalItem, type SiteCopy } from "./wr/cms-types";
 
 export const SITE_KEY = "site";
 const MAX_BODY_BYTES = 128 * 1024;
@@ -464,6 +465,10 @@ function normalizeState(value: Record<string, unknown>): DemoState {
     clients: Array.isArray(value.clients) ? (value.clients as Client[]).map((client) => ({ ...client, updates: client.updates ?? [] })) : [],
     payments: Array.isArray(value.payments) ? value.payments as Payment[] : [],
     submissions: Array.isArray(value.submissions) ? value.submissions as Submission[] : [],
+    rentals: Array.isArray(value.rentals) ? value.rentals as RentalItem[] : [],
+    calendar: Array.isArray(value.calendar) ? value.calendar as CalendarEvent[] : [],
+    partners: Array.isArray(value.partners) ? value.partners as Partner[] : [],
+    siteCopy: isRecord(value.siteCopy) ? { ...EMPTY_COPY, ...(value.siteCopy as Partial<SiteCopy>) } : EMPTY_COPY,
   } as DemoState;
 }
 
@@ -771,6 +776,10 @@ function initialSite(): DemoState {
     clients: [],
     payments: [],
     submissions: [],
+    rentals: [],
+    calendar: [],
+    partners: [],
+    siteCopy: EMPTY_COPY,
   };
 }
 

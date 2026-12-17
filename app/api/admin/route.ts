@@ -5,6 +5,7 @@ import type { DemoActionRequest } from "@/lib/demo-types";
 import { rmSync } from "node:fs";
 import { join } from "node:path";
 import { attachmentDir } from "@/lib/media";
+import { CMS_ACTIONS, updateCmsState } from "@/lib/wr/cms";
 export const runtime = "nodejs";
 
 export async function GET() {
@@ -30,6 +31,7 @@ export async function POST(request: Request) {
         const list = target?.answers.attachments;
         removedFiles = Array.isArray(list) ? list.map((a) => a.split("|")[0]).filter((name) => /^[0-9a-f-]{36}\.(jpg|png|pdf)$/.test(name)) : [];
       }
+      if ((CMS_ACTIONS as readonly string[]).includes(input.action as string)) return updateCmsState(state, input.action as string, input.payload);
       return updateState(state, input as DemoActionRequest);
     }, input.version as number);
     // Deleted submissions take their private uploads with them, once the record removal is saved.

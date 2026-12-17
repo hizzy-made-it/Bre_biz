@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { BUDGETS, EVENT_TYPES, GUEST_RANGES, SERVICES } from "@/lib/wr/content";
+import { BUDGETS, COMPASS_COLLECTIONS, EVENT_TYPES, GUEST_RANGES, SERVICES } from "@/lib/wr/content";
 
 type Value = string | string[] | boolean;
 type Values = Record<string, Value>;
@@ -20,7 +20,7 @@ export async function submitForm(data: Record<string, unknown>, files: File[] = 
   }
 }
 
-const COLLECTIONS = ["The North Collection", "The East Collection", "The South Collection", "The West Collection", "Help me choose"];
+const COLLECTIONS = [...COMPASS_COLLECTIONS, "Help me choose"];
 const BAR_PREFS = ["Beer, wine & seltzers", "Mixed drinks", "Signature cocktails", "Mocktails", "Coffee & tea", "Hydration station", "Specialty beverage stations", "Champagne toast"];
 const COORD_LEVELS = ["Day-of Coordination", "Partial Event Planning", "Full-Service Event Planning", "Not sure yet"];
 const COORD_EXTRAS = ["Rehearsal coordination", "Décor setup & styling", "Additional staff", "Venue walkthrough", "Wedding weekend support"];
@@ -31,13 +31,14 @@ const OFF_EXTRAS = ["Writing our own vows", "Custom script", "Unity ceremony", "
 const DECOR_NEEDS = ["Rentals", "Custom sourcing", "Curated collections", "Styling", "Setup & teardown", "Items to purchase"];
 const MK_TYPES = ["Craft fair or market", "Collaboration", "Girls' night", "Community event", "Vendor coordination", "Market management", "Participating as a vendor", "Sponsorship"];
 
-export function InquiryForm({ initialServices = [], initialTier = "" }: { initialServices?: string[]; initialTier?: string }) {
+export function InquiryForm({ initialServices = [], initialTier = "", initialItems = "" }: { initialServices?: string[]; initialTier?: string; initialItems?: string }) {
   const router = useRouter();
   const [v, setV] = useState<Values>({
     services: initialServices,
     preferredContact: "email",
     dateStatus: "confirmed",
     ...(initialTier ? { "bartending.tier": initialTier } : {}),
+    ...(initialItems ? { "decor.items": initialItems, "decor.needs": ["Rentals"], "decor.mode": "rent" } : {}),
   });
   const [files, setFiles] = useState<File[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
