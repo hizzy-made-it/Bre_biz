@@ -6,21 +6,22 @@ import "./brand.css";
 import { SITE_URL } from "@/lib/site-url";
 
 export const metadata: Metadata = {
-  title: "Wander & Revel Event Services | A Place for Every Story.",
+  title: "Minnesota Wedding & Event Services | Wander & Revel",
   description: "A Place for Every Story. Thoughtful wedding coordination, mobile bartending, private events, styling, and customized event support.",
+  verification: { google: "RNqnziYWUfs9f4vJExnyrceLj9Fvq-8kSdJD3lXdPV4" },
   metadataBase: new URL(SITE_URL),
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     url: "/",
     siteName: "Wander & Revel Event Services",
-    title: "Wander & Revel Event Services | A Place for Every Story.",
+    title: "Minnesota Wedding & Event Services | Wander & Revel",
     description: "Thoughtful wedding coordination, mobile bartending, private events, styling, and customized event support.",
     images: [{ url: "/images/wander-revel-logo.png", alt: "Wander & Revel Event Services" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Wander & Revel Event Services | A Place for Every Story.",
+    title: "Minnesota Wedding & Event Services | Wander & Revel",
     description: "Thoughtful wedding coordination, mobile bartending, private events, styling, and customized event support.",
     images: ["/images/wander-revel-logo.png"],
   },
