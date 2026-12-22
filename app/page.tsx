@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   if (!maintenanceMode()) return {};
-  return { title: "Wander & Revel Event Services | Coming Soon" };
+  return { title: "Minnesota Wedding & Event Services | Wander & Revel" };
 }
 
 export default function Page() {

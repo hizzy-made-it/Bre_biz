@@ -17,11 +17,10 @@ export default function MaintenancePage({ content }: { content: Record<string, s
       <div className="mx-card">
         <BrandLogo className="mx-logo" />
         <p className="mx-eyebrow">Coming soon</p>
-        <h1 className="mx-title">Our new website is on its way</h1>
+        <h1 className="mx-title">Minnesota weddings &amp; private events</h1>
         <p className="mx-script">A Place for Every Story.</p>
         <p className="mx-copy">
-          We&rsquo;re refreshing our site to better share the celebrations we create. We&rsquo;re still planning and
-          booking events, so please reach out anytime.
+          Wander &amp; Revel is booking wedding coordination, mobile bartending and event styling while our new website takes shape. Tell us your date, venue or city, guest count and the help you need so we can check availability.
         </p>
         <div className="mx-contact">
           {phone && <a className="mx-button" href={"tel:" + phone.replace(/[^\d+]/g, "")}>Call {phone}</a>}
