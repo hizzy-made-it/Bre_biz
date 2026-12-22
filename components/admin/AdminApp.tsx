@@ -7,11 +7,12 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Studio } from "@/components/demo/Studio";
 import { Planner } from "@/components/demo/Planner";
 import { ClientsSheet } from "./ClientsSheet";
+import { SubmissionsSheet } from "./SubmissionsSheet";
 import { MenuEditor } from "./MenuEditor";
 import { ContentEditor, ServicesEditor } from "./ContentEditor";
 import { dateLabel, downloadCsv, money, timeLabel } from "./format";
 
-const TABS = ["Dashboard", "Clients", "Inquiries", "Event plans", "Menus", "Services & pricing", "Website text & photos", "Gallery", "Journal", "Payments"] as const;
+const TABS = ["Dashboard", "Website submissions", "Clients", "Inquiries", "Event plans", "Menus", "Services & pricing", "Website text & photos", "Gallery", "Journal", "Payments"] as const;
 type Tab = (typeof TABS)[number];
 
 export default function AdminApp() {
@@ -52,6 +53,7 @@ export default function AdminApp() {
   async function logout() { await fetch("/api/admin/logout", { method: "POST" }); location.reload(); }
 
   const newInquiries = state?.inquiries.filter((item) => item.status === "new").length ?? 0;
+  const newSubmissions = state?.submissions.filter((item) => item.status === "New").length ?? 0;
 
   return <div className="admin">
     <header className="admin-header">
@@ -60,11 +62,12 @@ export default function AdminApp() {
       <div className="admin-header-actions"><a className="button secondary" href="/" target="_blank" rel="noopener"><ExternalLink size={14} aria-hidden="true" /> View site</a><ThemeToggle /><button className="button secondary" onClick={() => void logout()}><LogOut size={14} aria-hidden="true" /> Sign out</button></div>
     </header>
     <div className="admin-body">
-      <nav className="admin-nav" aria-label="Admin sections">{TABS.map((item) => <button key={item} className={tab === item ? "active" : ""} aria-current={tab === item ? "page" : undefined} onClick={() => go(item)}>{item}{item === "Inquiries" && newInquiries > 0 && <span className="admin-count">{newInquiries}</span>}</button>)}</nav>
+      <nav className="admin-nav" aria-label="Admin sections">{TABS.map((item) => <button key={item} className={tab === item ? "active" : ""} aria-current={tab === item ? "page" : undefined} onClick={() => go(item)}>{item}{item === "Inquiries" && newInquiries > 0 && <span className="admin-count">{newInquiries}</span>}{item === "Website submissions" && newSubmissions > 0 && <span className="admin-count">{newSubmissions}</span>}</button>)}</nav>
       <main className="admin-main" id="main">
         {error && <div className="form-error" role="alert">{error} <button className="text-link" onClick={() => void load()}>Retry</button></div>}
         {!state ? <p className="muted">Loading…</p> : <>
           {tab === "Dashboard" && <Dashboard state={state} stripeReady={stripeReady} go={go} />}
+          {tab === "Website submissions" && <SubmissionsSheet state={state} mutate={mutate} busy={busy} onNotice={setNotice} />}
           {tab === "Clients" && <ClientsSheet state={state} mutate={mutate} busy={busy} onNotice={setNotice} openPlan={openPlan} />}
           {tab === "Inquiries" && <Studio key="inq" initialTab="Inquiries" state={state} mutate={mutate} busy={busy} ready onNotice={setNotice} openPlanner={openPlan} onClientCreated={() => go("Clients")} />}
           {tab === "Gallery" && <Studio key="gal" initialTab="Highlights" state={state} mutate={mutate} busy={busy} ready onNotice={setNotice} openPlanner={openPlan} />}
