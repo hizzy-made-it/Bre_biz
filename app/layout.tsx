@@ -8,7 +8,7 @@ import { SITE_URL } from "@/lib/site-url";
 export const metadata: Metadata = {
   title: "Minnesota Wedding & Event Services | Wander & Revel",
   description: "A Place for Every Story. Thoughtful wedding coordination, mobile bartending, private events, styling, and customized event support.",
-  verification: { google: "RNqnziYWUfs9f4vJExnyrceLj9Fvq-8kSdJD3lXdPV4" },
+  verification: { other: { "msvalidate.01": "FF37A7E97FE848137E831231ECFE3534" }, google: "RNqnziYWUfs9f4vJExnyrceLj9Fvq-8kSdJD3lXdPV4" },
   metadataBase: new URL(SITE_URL),
   alternates: { canonical: "/" },
   openGraph: {
