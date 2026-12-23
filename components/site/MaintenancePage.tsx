@@ -14,6 +14,14 @@ export default function MaintenancePage({ content }: { content: Record<string, s
   const area = c("contact.area");
   return (
     <main className="mx-page" id="main">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        name: "Wander & Revel Event Services",
+        url: "https://www.wanderandrevelevents.com/",
+        areaServed: "Minnesota",
+        sameAs: [instagram, facebook].filter(Boolean),
+      }).replace(/</g, "\\u003c") }} />
       <div className="mx-card">
         <BrandLogo className="mx-logo" />
         <p className="mx-eyebrow">Coming soon</p>
@@ -26,6 +34,10 @@ export default function MaintenancePage({ content }: { content: Record<string, s
           {phone && <a className="mx-button" href={"tel:" + phone.replace(/[^\d+]/g, "")}>Call {phone}</a>}
           {email && <a className="mx-button mx-button-ghost" href={"mailto:" + email}>{email}</a>}
         </div>
+        <h2 className="mx-eyebrow" style={{ marginTop: "1.5rem" }}>Good plans start with a conversation</h2>
+        <p className="mx-copy">
+          For wedding coordination, tell us what you’ve booked and which details you’d like help managing. For mobile bartending, let us know your reception hours and whether the venue has a bar. Planning a private party? Share the occasion and the look you have in mind. If you’re still choosing a date, a season or a few possible weekends is a great place to start.
+        </p>
         {(instagram || facebook) && (
           <p className="mx-social">
             {instagram && <a href={instagram} target="_blank" rel="noopener">Instagram</a>}
