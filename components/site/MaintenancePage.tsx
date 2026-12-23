@@ -38,6 +38,12 @@ export default function MaintenancePage({ content }: { content: Record<string, s
         <p className="mx-copy">
           For wedding coordination, tell us what you’ve booked and which details you’d like help managing. For mobile bartending, let us know your reception hours and whether the venue has a bar. Planning a private party? Share the occasion and the look you have in mind. If you’re still choosing a date, a season or a few possible weekends is a great place to start.
         </p>
+        <details className="mx-copy">
+          <summary style={{ cursor: "pointer" }}>What should I put in my first email?</summary>
+          <p style={{ marginTop: "0.75rem" }}>
+            Try this example and fill in what you know. “We’re planning a [type of event] in [city] for about [number] guests on [date]. We’d love help with [services]. Our venue is [name or still looking]. What else would you need to check availability? The best way to reach me is [phone or email].”
+          </p>
+        </details>
         {(instagram || facebook) && (
           <p className="mx-social">
             {instagram && <a href={instagram} target="_blank" rel="noopener">Instagram</a>}
