@@ -27,7 +27,9 @@ export async function POST(request: Request) {
     let removedFiles: string[] = [];
     const result = changeSite((state) => {
       if (input.action === "deleteSubmission") {
-        const target = state.submissions.find((item) => item.id === (input.payload as Record<string, unknown>).id);
+        const rawId = (input.payload as Record<string, unknown>).id;
+        const id = typeof rawId === "string" ? rawId.trim() : "";
+        const target = state.submissions.find((item) => item.id === id);
         const list = target?.answers.attachments;
         removedFiles = Array.isArray(list) ? list.map((a) => a.split("|")[0]).filter((name) => /^[0-9a-f-]{36}\.(jpg|png|pdf)$/.test(name)) : [];
       }
@@ -35,7 +37,10 @@ export async function POST(request: Request) {
       return updateState(state, input as DemoActionRequest);
     }, input.version as number);
     // Deleted submissions take their private uploads with them, once the record removal is saved.
-    for (const name of removedFiles) { try { rmSync(join(attachmentDir(), name), { force: true }); } catch { /* already gone */ } }
+    for (const name of removedFiles) {
+      // force: true already ignores files that are gone; anything else is logged so it can be removed by hand.
+      try { rmSync(join(attachmentDir(), name), { force: true }); } catch (error) { console.error("Could not delete inquiry attachment", name, error instanceof Error ? error.message : error); }
+    }
     return json({ ...result, stripeReady: Boolean(process.env.STRIPE_SECRET_KEY) });
   } catch (error) {
     if (error instanceof ValidationError) return json({ error: error.message }, 400);

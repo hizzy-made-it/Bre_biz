@@ -35,7 +35,8 @@ const VENDOR_FIELDS: Record<string, Field> = {
 };
 
 const SERVICE_KEYS = [...SERVICES.map((s) => s.key), "unsure"];
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// No URL/mailto syntax characters, so stored addresses can never smuggle query parameters into links.
+const EMAIL = /^[^\s@?&=#%,;/<>"']+@[^\s@?&=#%,;/<>"']+\.[^\s@?&=#%,;/<>"']+$/;
 
 function str(value: unknown, label: string, max: number, required = false): string {
   if (value === undefined || value === null || value === "") {
@@ -136,7 +137,8 @@ export function fingerprintOf(s: Submission, fileHashes: string[]): string {
 /** A repeat of the same submission within ten minutes (double click, refresh) is not stored twice. */
 export function findDuplicate(existing: Submission[], next: Submission): Submission | undefined {
   const cutoff = Date.now() - 10 * 60 * 1000;
-  return existing.find((item) => item.fingerprint === next.fingerprint && Date.parse(item.createdAt) > cutoff);
+  // A record the visitor has since unsubscribed from is not a completed signup: a renewed opt-in is stored fresh.
+  return existing.find((item) => item.fingerprint === next.fingerprint && Date.parse(item.createdAt) > cutoff && !(next.marketingConsent && !item.marketingConsent));
 }
 
 export const SERVICE_NAMES: Record<string, string> = Object.fromEntries([...SERVICES.map((s) => [s.key, s.name]), ["unsure", "Not sure yet"]]);
