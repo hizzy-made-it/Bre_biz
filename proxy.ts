@@ -1,13 +1,16 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { PREVIEW_COOKIE, PREVIEW_PATH, PREVIEW_SECONDS, previewKeyValid } from "./lib/preview";
 
 /**
  * 1. Staging protection: when STAGING_PASSWORD is set, every page and API needs HTTP Basic auth
  *    (any username) and responses carry X-Robots-Tag: noindex. Health checks and webhooks stay open.
  * 2. Maintenance (Coming Soon): when MAINTENANCE_MODE is on, public pages redirect to "/" (the
- *    Coming Soon page). Admin, portal, API, legal pages and the inquiry confirmation keep working.
+ *    Coming Soon page). Admin, portal and API keep working.
+ * 3. Private preview: /preview/<PREVIEW_KEY> sets a cookie that lifts Coming Soon for that browser.
+ *    Previewed pages carry X-Robots-Tag: noindex.
  */
 const OPEN_PATHS = ["/api/health", "/api/stripe/webhook", "/api/unsubscribe"];
-const MAINTENANCE_ALLOWED = [/^\/$/, /^\/admin/, /^\/portal/, /^\/api\//, /^\/contact\/thanks$/, /^\/privacy$/, /^\/terms$/];
+const MAINTENANCE_ALLOWED = [/^\/$/, /^\/admin/, /^\/portal/, /^\/api\//];
 
 function stagingAuthorized(request: NextRequest, password: string) {
   const header = request.headers.get("authorization") ?? "";
@@ -32,11 +35,23 @@ export function proxy(request: NextRequest) {
     });
   }
   const maintenance = /^(1|on|true|yes)$/i.test((process.env.MAINTENANCE_MODE ?? "").trim());
-  if (maintenance && !MAINTENANCE_ALLOWED.some((rule) => rule.test(pathname))) {
+  if (pathname.startsWith(PREVIEW_PATH)) {
+    const key = pathname.slice(PREVIEW_PATH.length);
+    const redirect = NextResponse.redirect(new URL("/", request.url), 307);
+    redirect.headers.set("X-Robots-Tag", "noindex, nofollow");
+    redirect.headers.set("Cache-Control", "no-store");
+    redirect.headers.set("Referrer-Policy", "no-referrer");
+    if (maintenance && previewKeyValid(key)) {
+      redirect.cookies.set(PREVIEW_COOKIE, key, { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: PREVIEW_SECONDS });
+    }
+    return redirect;
+  }
+  const previewing = maintenance && previewKeyValid(request.cookies.get(PREVIEW_COOKIE)?.value);
+  if (maintenance && !previewing && !MAINTENANCE_ALLOWED.some((rule) => rule.test(pathname))) {
     return NextResponse.redirect(new URL("/", request.url), 307);
   }
   const response = NextResponse.next();
-  if (staging) response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  if (staging || previewing) response.headers.set("X-Robots-Tag", "noindex, nofollow");
   return response;
 }
 
