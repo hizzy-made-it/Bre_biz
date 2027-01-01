@@ -36,7 +36,8 @@ const VENDOR_FIELDS: Record<string, Field> = {
 
 const SERVICE_KEYS = [...SERVICES.map((s) => s.key), "unsure"];
 // No URL/mailto syntax characters, so stored addresses can never smuggle query parameters into links.
-const EMAIL = /^[^\s@?&=#%,;/<>"']+@[^\s@?&=#%,;/<>"']+\.[^\s@?&=#%,;/<>"']+$/;
+// Apostrophes stay allowed in the local part (o'connor@…); admin links encode the address anyway.
+const EMAIL = /^[^\s@?&=#%,;/<>"]+@[^\s@?&=#%,;/<>"']+\.[^\s@?&=#%,;/<>"']+$/;
 
 function str(value: unknown, label: string, max: number, required = false): string {
   if (value === undefined || value === null || value === "") {
