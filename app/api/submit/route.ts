@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { rmSync, writeFileSync } from "node:fs";
+import { closeSync, openSync, rmSync, writeSync } from "node:fs";
 import { join } from "node:path";
 import { changeSite, isRecord } from "@/lib/site-store";
 import { clientKey, recordFailure, tooManyAttempts } from "@/lib/auth";
@@ -92,7 +92,13 @@ export async function POST(request: Request) {
     const result = changeSite((state) => {
       const existing = findDuplicate(state.submissions, submission);
       if (existing) { duplicate = true; saved = existing; return state; }
-      for (const file of prepared) { writeFileSync(join(dir, file.name), file.bytes, { flag: "wx" }); written.push(join(dir, file.name)); }
+      for (const file of prepared) {
+        // Record the file as soon as it exists, so a failed write is still cleaned up.
+        const path = join(dir, file.name);
+        const fd = openSync(path, "wx");
+        written.push(path);
+        try { writeSync(fd, file.bytes); } finally { closeSync(fd); }
+      }
       if (prepared.length) submission.answers.attachments = prepared.map((f) => `${f.name}|${f.original}`);
       saved = submission;
       return { ...state, submissions: [submission, ...state.submissions] };
