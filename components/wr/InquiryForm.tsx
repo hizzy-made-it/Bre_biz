@@ -102,13 +102,13 @@ export function InquiryForm({ initialServices = [], initialTier = "", initialIte
   const monthPicker = () => {
     const [year = "", month = ""] = s("month").split("-");
     const [pickY, pickM] = [s("_monthY") || year, s("_monthM") || month];
-    const choose = (y: string, m: string) => { setV((prev) => ({ ...prev, _monthY: y, _monthM: m, month: y && m ? `${y}-${m}` : "" })); };
+    const choose = (y: string, m: string) => { setV((prev) => ({ ...prev, _monthY: y, _monthM: m, month: y && m ? `${y}-${m}` : "" })); if (errors.month) setErrors((x) => ({ ...x, month: "" })); };
     const thisYear = new Date().getFullYear();
     return (
       <div className="s-field" role="group" aria-labelledby="q-month">
         <span className="s-q" id="q-month">Preferred month</span>
         <div style={{ display: "flex", gap: 10 }}>
-          <select aria-label="Month" value={pickM} onChange={(e) => choose(pickY, e.target.value)}>
+          <select id="f-month" aria-label="Month" aria-invalid={errors.month ? true : undefined} aria-describedby={errors.month ? "e-month" : undefined} value={pickM} onChange={(e) => choose(pickY, e.target.value)}>
             <option value="">Month</option>
             {MONTHS.map((name, i) => <option key={name} value={String(i + 1).padStart(2, "0")}>{name}</option>)}
           </select>
@@ -117,6 +117,7 @@ export function InquiryForm({ initialServices = [], initialTier = "", initialIte
             {[0, 1, 2, 3].map((n) => <option key={n} value={String(thisYear + n)}>{thisYear + n}</option>)}
           </select>
         </div>
+        {errors.month && <span className="s-error-text" id="e-month">{errors.month}</span>}
       </div>
     );
   };
@@ -128,6 +129,7 @@ export function InquiryForm({ initialServices = [], initialTier = "", initialIte
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s("email").trim())) e.email = "Please enter a valid email address.";
     if (!s("eventType")) e.eventType = "Please choose your event type.";
     if (!services.length) e.services = "Please choose at least one service, or \"I'm not sure yet\".";
+    if (s("dateStatus") === "flexible" && (s("_monthY") || s("_monthM")) && !s("month")) e.month = "Please choose both a month and a year.";
     if (s("pinterest") && !/^https?:\/\/\S+$/i.test(s("pinterest"))) e.pinterest = "Please paste the full link, starting with https://";
     if (v.inquiryConsent !== true) e.inquiryConsent = "Please confirm so we can reply to you.";
     const tooBig = files.find((f) => f.size > 8 * 1024 * 1024);
