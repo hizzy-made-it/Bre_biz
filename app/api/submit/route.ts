@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { closeSync, openSync, rmSync, writeSync } from "node:fs";
+import { closeSync, openSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { changeSite, isRecord } from "@/lib/site-store";
 import { clientKey, recordFailure, tooManyAttempts } from "@/lib/auth";
@@ -97,7 +97,8 @@ export async function POST(request: Request) {
         const path = join(dir, file.name);
         const fd = openSync(path, "wx");
         written.push(path);
-        try { writeSync(fd, file.bytes); } finally { closeSync(fd); }
+        // writeFileSync on a descriptor writes every byte or throws (writeSync may write fewer).
+        try { writeFileSync(fd, file.bytes); } finally { closeSync(fd); }
       }
       if (prepared.length) submission.answers.attachments = prepared.map((f) => `${f.name}|${f.original}`);
       saved = submission;

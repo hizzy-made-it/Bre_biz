@@ -20,6 +20,7 @@ export async function submitForm(data: Record<string, unknown>, files: File[] = 
   }
 }
 
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const COLLECTIONS = ["The North Collection", "The East Collection", "The South Collection", "The West Collection", "Help me choose"];
 const BAR_PREFS = ["Beer, wine & seltzers", "Mixed drinks", "Signature cocktails", "Mocktails", "Coffee & tea", "Hydration station", "Specialty beverage stations", "Champagne toast"];
 const COORD_LEVELS = ["Day-of Coordination", "Partial Event Planning", "Full-Service Event Planning", "Not sure yet"];
@@ -96,6 +97,28 @@ export function InquiryForm({ initialServices = [], initialTier = "" }: { initia
       </fieldset>
     </div>
   );
+  // Month + year selects (not <input type="month">, which Firefox and Safari show as a plain text box).
+  const monthPicker = () => {
+    const [year = "", month = ""] = s("month").split("-");
+    const [pickY, pickM] = [s("_monthY") || year, s("_monthM") || month];
+    const choose = (y: string, m: string) => { setV((prev) => ({ ...prev, _monthY: y, _monthM: m, month: y && m ? `${y}-${m}` : "" })); };
+    const thisYear = new Date().getFullYear();
+    return (
+      <div className="s-field" role="group" aria-labelledby="q-month">
+        <span className="s-q" id="q-month">Preferred month</span>
+        <div style={{ display: "flex", gap: 10 }}>
+          <select aria-label="Month" value={pickM} onChange={(e) => choose(pickY, e.target.value)}>
+            <option value="">Month</option>
+            {MONTHS.map((name, i) => <option key={name} value={String(i + 1).padStart(2, "0")}>{name}</option>)}
+          </select>
+          <select aria-label="Year" value={pickY} onChange={(e) => choose(e.target.value, pickM)}>
+            <option value="">Year</option>
+            {[0, 1, 2, 3].map((n) => <option key={n} value={String(thisYear + n)}>{thisYear + n}</option>)}
+          </select>
+        </div>
+      </div>
+    );
+  };
   const section = (title: string, children: ReactNode) => <fieldset><legend>{title}</legend><div className="s-fields">{children}</div></fieldset>;
 
   function validate() {
@@ -130,6 +153,7 @@ export function InquiryForm({ initialServices = [], initialTier = "" }: { initia
     for (const [k, value] of Object.entries(v)) {
       const prefix = k.includes(".") ? k.split(".")[0] : "";
       if (prefix && !services.includes(prefix)) continue;
+      if (k.startsWith("_")) continue; // UI-only state
       data[k] = value;
     }
     if (s("dateStatus") !== "confirmed") delete data.date;
@@ -160,7 +184,7 @@ export function InquiryForm({ initialServices = [], initialTier = "" }: { initia
         {select("guests", "Guest count", GUEST_RANGES)}
         {radios("dateStatus", "Event date", [["confirmed", "Date confirmed"], ["flexible", "Flexible"], ["undecided", "Undecided"]])}
         {s("dateStatus") === "confirmed" && text("date", "Date", { type: "date" })}
-        {s("dateStatus") === "flexible" && text("month", "Preferred month", { type: "month" })}
+        {s("dateStatus") === "flexible" && monthPicker()}
         {radios("venueStatus", "Venue", [["booked", "Booked"], ["in-mind", "In mind"], ["looking", "Still looking"], ["private-property", "Private property"]])}
         {(s("venueStatus") === "booked" || s("venueStatus") === "in-mind") && text("venueName", "Venue name", { full: true })}
         {text("city", "City", { auto: "address-level2" })}
