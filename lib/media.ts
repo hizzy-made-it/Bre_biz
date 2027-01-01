@@ -21,3 +21,10 @@ export function sniffImage(bytes: Uint8Array): string | null {
   if (starts(0x52, 0x49, 0x46, 0x46) && bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50) return "webp";
   return null;
 }
+
+/** Private folder for inquiry attachments: never served from /api/media, only to signed-in admins. */
+export function attachmentDir() {
+  const dir = join(mediaDir(), "private");
+  mkdirSync(dir, { recursive: true });
+  return dir;
+}

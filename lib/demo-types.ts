@@ -148,6 +148,29 @@ export const HIGHLIGHT_CATEGORIES = [
 export const GALLERY_CATEGORIES = ["Weddings", "Community Events", "Venue Management", "Private Parties", "Halloween", "Decor & Rentals", "Bar Service", "Events"] as const;
 export type HighlightCategory = (typeof HIGHLIGHT_CATEGORIES)[number];
 
+export type SubmissionKind = "inquiry" | "partnership" | "vendor" | "newsletter";
+export const SUBMISSION_STATUSES = ["New", "Contacted", "Proposal Sent", "Booked", "Closed"] as const;
+export type SubmissionStatus = (typeof SUBMISSION_STATUSES)[number];
+/** A website form submission (spec Dec 8 2026). Answers keep only the sections the visitor selected. */
+export type Submission = {
+  id: string;
+  ref: string;
+  kind: SubmissionKind;
+  name: string;
+  email: string;
+  phone: string;
+  services: string[];
+  answers: Record<string, string | string[]>;
+  inquiryConsent: boolean;
+  marketingConsent: boolean;
+  status: SubmissionStatus;
+  createdAt: string;
+  /** Set once acknowledgment and owner emails were handed to the email provider. */
+  emailedAt: string;
+  /** Stable hash of the submitted content, used to reject accidental duplicate submissions. */
+  fingerprint: string;
+};
+
 export type DemoState = {
   inquiries: Inquiry[];
   events: Event[];
@@ -159,8 +182,9 @@ export type DemoState = {
   content: Record<string, string>;
   clients: Client[];
   payments: Payment[];
+  submissions: Submission[];
 };
-/** What anonymous visitors receive: no inquiries, events, clients or payments. */
+/** What anonymous visitors receive: no inquiries, events, clients, payments or submissions. */
 export type PublicSite = Pick<DemoState, "posts" | "highlights" | "foodMenu" | "barMenu" | "services" | "content"> & { bookedSlots: { date: string; time: string }[] };
 
 export type DemoActionRequest = {

@@ -33,6 +33,11 @@ delete env.STRIPE_SECRET_KEY;
 delete env.STRIPE_WEBHOOK_SECRET;
 delete env.DEMO_SESSION_SECRET;
 delete env.RAILWAY_PUBLIC_DOMAIN;
+// Never send real email from verification runs.
+// Empty values count as set, so Next.js cannot refill them from .env.local.
+env.RESEND_API_KEY = '';
+env.EMAIL_FROM = '';
+env.BUSINESS_EMAIL = '';
 const server = spawn(process.execPath, [resolve('node_modules/next/dist/bin/next'), 'start', '--hostname', '127.0.0.1', '--port', String(port)], {
   env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'],
 });

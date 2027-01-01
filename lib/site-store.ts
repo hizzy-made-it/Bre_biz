@@ -6,6 +6,7 @@ import { createFoodMenuSeed, FOOD_CATEGORIES } from "./food-menu";
 import { CONTENT_FIELDS, DEFAULT_HIGHLIGHTS, DEFAULT_SERVICES, inquiryServiceOptions, LEGACY_SERVICES, ORIGINAL_SERVICE_TITLES, PARTNER_OPTION, PREVIOUS_SERVICE_TITLES } from "./site-defaults";
 import {
   BAR_CATEGORIES,
+  SUBMISSION_STATUSES,
   HIGHLIGHT_CATEGORIES,
   type BarMenuItem,
   type Client,
@@ -27,6 +28,7 @@ import {
   type Post,
   type PublicSite,
   type ServiceItem,
+  type Submission,
 } from "./demo-types";
 
 export const SITE_KEY = "site";
@@ -461,6 +463,7 @@ function normalizeState(value: Record<string, unknown>): DemoState {
     content: isRecord(value.content) ? value.content as Record<string, string> : {},
     clients: Array.isArray(value.clients) ? (value.clients as Client[]).map((client) => ({ ...client, updates: client.updates ?? [] })) : [],
     payments: Array.isArray(value.payments) ? value.payments as Payment[] : [],
+    submissions: Array.isArray(value.submissions) ? value.submissions as Submission[] : [],
   } as DemoState;
 }
 
@@ -731,6 +734,16 @@ function updateBusinessState(state: DemoState, action: string, payload: Record<s
       const id = validId(payload.id);
       return { ...state, payments: state.payments.filter((item) => item.id !== id) };
     }
+    case "updateSubmission": {
+      const id = validId(payload.id);
+      const status = oneOf(payload.status, SUBMISSION_STATUSES, "status");
+      if (!state.submissions.some((item) => item.id === id)) throw new ValidationError("submission not found");
+      return { ...state, submissions: state.submissions.map((item) => item.id === id ? { ...item, status } : item) };
+    }
+    case "deleteSubmission": {
+      const id = validId(payload.id);
+      return { ...state, submissions: state.submissions.filter((item) => item.id !== id) };
+    }
     default:
       throw new ValidationError("action is not supported");
   }
@@ -757,6 +770,7 @@ function initialSite(): DemoState {
     content: {},
     clients: [],
     payments: [],
+    submissions: [],
   };
 }
 
