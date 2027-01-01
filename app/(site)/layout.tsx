@@ -1,5 +1,4 @@
 import "../site.css";
-import Script from "next/script";
 import { Header } from "@/components/wr/Header";
 import { Footer } from "@/components/wr/Footer";
 import type { Metadata } from "next";
@@ -18,7 +17,7 @@ export const dynamic = "force-dynamic";
 
 /** Public website shell. While MAINTENANCE_MODE is on, visitors without the private preview link get the Coming Soon page on its own. */
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  if (await comingSoon()) return <>{children}<Script src="/site-metrics.js" strategy="afterInteractive" /></>;
+  if (await comingSoon()) return <>{children}</>;
   const ga = gaId();
   return (
     <div className="wrs">
