@@ -13,7 +13,8 @@ function stagingAuthorized(request: NextRequest, password: string) {
   const header = request.headers.get("authorization") ?? "";
   if (!header.startsWith("Basic ")) return false;
   try {
-    const decoded = atob(header.slice(6));
+    const bytes = Uint8Array.from(atob(header.slice(6)), (c) => c.charCodeAt(0));
+    const decoded = new TextDecoder().decode(bytes);
     const supplied = decoded.slice(decoded.indexOf(":") + 1);
     if (supplied.length !== password.length) return false;
     let diff = 0;
@@ -42,5 +43,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Skip Next.js internals and static files (anything with a file extension).
-  matcher: ["/((?!_next/|.*\\.[a-zA-Z0-9]+$).*)"],
+  // API routes always run through the proxy, even ones ending in a file extension (e.g. /api/media/<id>.webp).
+  matcher: ["/((?!_next/|.*\\.[a-zA-Z0-9]+$).*)", "/api/:path*"],
 };

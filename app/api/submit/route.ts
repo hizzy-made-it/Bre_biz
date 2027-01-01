@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { writeFileSync } from "node:fs";
+import { rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { changeSite, isRecord } from "@/lib/site-store";
 import { clientKey, recordFailure, tooManyAttempts } from "@/lib/auth";
@@ -86,24 +86,31 @@ export async function POST(request: Request) {
 
   let saved: Submission;
   let duplicate = false;
+  const written: string[] = [];
   try {
     const dir = prepared.length ? attachmentDir() : "";
     const result = changeSite((state) => {
       const existing = findDuplicate(state.submissions, submission);
       if (existing) { duplicate = true; saved = existing; return state; }
-      for (const file of prepared) writeFileSync(join(dir, file.name), file.bytes, { flag: "wx" });
+      for (const file of prepared) { writeFileSync(join(dir, file.name), file.bytes, { flag: "wx" }); written.push(join(dir, file.name)); }
       if (prepared.length) submission.answers.attachments = prepared.map((f) => `${f.name}|${f.original}`);
       saved = submission;
       return { ...state, submissions: [submission, ...state.submissions] };
     });
     void result;
   } catch {
+    // Uploads are not part of the database transaction: remove any written before the failure.
+    for (const path of written) { try { rmSync(path, { force: true }); } catch { /* best effort */ } }
     return json({ error: "We couldn't save your submission. Please try again or email us directly." }, 500);
   }
 
-  // Stored first; email is best-effort and never blocks the confirmation.
-  if (!duplicate && (await sendSubmissionEmails(saved!))) {
-    try { changeSite((state) => ({ ...state, submissions: state.submissions.map((s) => s.id === saved!.id ? { ...s, emailedAt: new Date().toISOString() } : s) })); } catch { /* status only */ }
+  // Stored first; email runs in the background and never delays the visitor's confirmation.
+  if (!duplicate) {
+    const stored = saved!;
+    void sendSubmissionEmails(stored).then((sent) => {
+      if (!sent) return;
+      try { changeSite((state) => ({ ...state, submissions: state.submissions.map((s) => s.id === stored.id ? { ...s, emailedAt: new Date().toISOString() } : s) })); } catch { /* status only */ }
+    }).catch(() => { /* logged in sendSubmissionEmails */ });
   }
   return json({ ok: true, ref: saved!.ref });
 }

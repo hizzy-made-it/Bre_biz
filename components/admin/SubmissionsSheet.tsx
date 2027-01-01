@@ -32,7 +32,7 @@ export function SubmissionsSheet({ state, mutate, busy, onNotice }: { state: Dem
         <tr>
           <td>{dateLabel(s.createdAt.slice(0, 10))}<small>{s.ref}</small></td>
           <td>{KIND_LABEL[s.kind]}</td>
-          <td><strong>{s.name || "—"}</strong><small><a href={`mailto:${s.email}`}>{s.email}</a>{s.phone ? ` · ${s.phone}` : ""}</small></td>
+          <td><strong>{s.name || "—"}</strong><small><a href={`mailto:${encodeURIComponent(s.email)}`}>{s.email}</a>{s.phone ? ` · ${s.phone}` : ""}</small></td>
           <td>{s.services.map((k) => SERVICE_LABEL[k] ?? k).join(", ") || "—"}</td>
           <td><select aria-label={`Status for ${s.ref}`} value={s.status} disabled={busy} onChange={(e) => void run("updateSubmission", { id: s.id, status: e.target.value as SubmissionStatus }, "Status updated")}>{SUBMISSION_STATUSES.map((o) => <option key={o}>{o}</option>)}</select></td>
           <td>{s.emailedAt ? "Yes" : "No"}</td>

@@ -126,7 +126,11 @@ assert.equal(stored.answers['officiant.style'], undefined, 'deselected service a
 const [file] = stored.answers.attachments[0].split('|');
 assert.equal((await call(`/api/admin/attachment/${file}`)).status, 401); assert.equal((await call(`/api/admin/attachment/${file}`, { cookie: admin })).status, 200); ok('attachments private to admin');
 assert.equal((await call('/api/admin/submissions')).status, 401); assert.match((await call('/api/admin/submissions', { cookie: admin })).data, /Form Tester/); ok('CSV export needs admin');
-assert.notEqual((await submit({ ...inquiryForm, phone: '555-0100' })).data.ref, firstForm.data.ref); ok('changed resubmission is stored, not treated as duplicate');
+const changedForm = await submit({ ...inquiryForm, phone: '555-0100' }, { files: [pdf] });
+assert.equal(changedForm.status, 200, JSON.stringify(changedForm.data)); assert.match(changedForm.data.ref, /^WR-[A-Z0-9]{8}$/); assert.notEqual(changedForm.data.ref, firstForm.data.ref);
+assert.ok((await call('/api/admin', { cookie: admin })).data.state.submissions.some((s) => s.ref === changedForm.data.ref && s.phone === '555-0100'));
+ok('changed resubmission is stored, not treated as duplicate');
+assert.equal((await submit({ ...inquiryForm, email: 'person@example.test?bcc=x@example.test' })).status, 400); ok('email addresses with link syntax refused');
 const big = await fetch(origin + '/api/submit', { method: 'POST', duplex: 'half', headers: { Origin: origin, 'Content-Type': 'multipart/form-data; boundary=x' }, body: new ReadableStream({ start(c) { const chunk = new Uint8Array(1024 * 1024); for (let i = 0; i < 30; i++) c.enqueue(chunk); c.close(); } }) });
 assert.equal(big.status, 413); ok('oversized streamed body refused');
 current = (await call('/api/admin', { cookie: admin })).data;
