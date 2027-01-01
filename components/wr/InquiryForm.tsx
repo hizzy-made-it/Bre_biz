@@ -113,7 +113,7 @@ export function InquiryForm({ initialServices = [], initialTier = "" }: { initia
           </select>
           <select aria-label="Year" value={pickY} onChange={(e) => choose(e.target.value, pickM)}>
             <option value="">Year</option>
-            {[0, 1, 2, 3].map((n) => <option key={n} value={String(thisYear + n)}>{thisYear + n}</option>)}
+            {Array.from({ length: 6 }, (_, n) => n).map((n) => <option key={n} value={String(thisYear + n)}>{thisYear + n}</option>)}
           </select>
         </div>
         {errors.month && <span className="s-error-text" id="e-month">{errors.month}</span>}
