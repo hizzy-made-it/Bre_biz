@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  if (maintenanceMode()) return { title: { absolute: "Wander & Revel Event Services | Coming Soon" } };
+  if (maintenanceMode()) return { title: { absolute: "Minnesota Wedding & Event Services | Wander & Revel" } };
   return { title: { absolute: "Wander & Revel Event Services | Minnesota & Beyond" }, alternates: { canonical: "/" } };
 }
 
