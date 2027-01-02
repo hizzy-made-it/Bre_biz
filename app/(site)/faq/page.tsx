@@ -2,13 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { FaqList, FaqSchema } from "@/components/wr/Faq";
 import { FaqJump } from "@/components/wr/FaqJump";
-import { GENERAL_FAQ } from "@/lib/wr/content";
+import { generalFaq } from "@/lib/wr/cms";
+import { readState } from "@/lib/wr/state";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: { absolute: "FAQs | Wander & Revel Event Services" }, description: "Answers about booking, pricing, planning, logistics and community collaborations with Wander & Revel Event Services.", alternates: { canonical: "/faq" } };
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "");
 
 export default function FaqPage() {
+  const GENERAL_FAQ = generalFaq(readState());
   const cats = GENERAL_FAQ.map((g) => ({ id: slug(g.category), label: g.category }));
   return (
     <>

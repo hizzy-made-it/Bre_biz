@@ -10,7 +10,7 @@ import { sendSubmissionEmails } from "@/lib/wr/email";
 import type { Submission, SubmissionKind } from "@/lib/demo-types";
 export const runtime = "nodejs";
 
-const KINDS: SubmissionKind[] = ["inquiry", "partnership", "vendor", "newsletter"];
+const KINDS: SubmissionKind[] = ["inquiry", "partnership", "vendor", "application", "newsletter"];
 const MAX_FILES = 3;
 const MAX_FILE_BYTES = 8 * 1024 * 1024;
 const MAX_BODY_BYTES = MAX_FILES * MAX_FILE_BYTES + 256 * 1024;
@@ -90,6 +90,12 @@ export async function POST(request: Request) {
   try {
     const dir = prepared.length ? attachmentDir() : "";
     const result = changeSite((state) => {
+      if (kind === "application") {
+        // Applications only for published events that are accepting them; the title is taken from the event itself.
+        const event = state.calendar.find((e) => e.id === submission.answers.eventId && e.published && e.applicationsOpen);
+        if (!event) throw new SubmissionError("Applications for this event aren't open.");
+        submission.answers.eventTitle = `${event.title} (${event.date})`;
+      }
       const existing = findDuplicate(state.submissions, submission);
       if (existing) { duplicate = true; saved = existing; return state; }
       for (const file of prepared) {
@@ -105,9 +111,10 @@ export async function POST(request: Request) {
       return { ...state, submissions: [submission, ...state.submissions] };
     });
     void result;
-  } catch {
+  } catch (error) {
     // Uploads are not part of the database transaction: remove any written before the failure.
     for (const path of written) { try { rmSync(path, { force: true }); } catch { /* best effort */ } }
+    if (error instanceof SubmissionError) return json({ error: error.message }, 400);
     return json({ error: "We couldn't save your submission. Please try again or email us directly." }, 500);
   }
 

@@ -216,6 +216,10 @@ The goal is not to control the weather; it is to make a clear choice early enoug
     clients: [],
     payments: [],
     submissions: [],
+    rentals: [],
+    calendar: [],
+    partners: [],
+    siteCopy: { services: {}, generalFaq: null, home: null },
   };
 }
 

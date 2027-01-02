@@ -462,6 +462,9 @@ export const SERVICES: Service[] = [
   },
 ];
 
+/** Stable Compass Collection identifiers used by inquiry links and the form, independent of editable labels. */
+export const COMPASS_COLLECTIONS = ["The North Collection", "The East Collection", "The South Collection", "The West Collection"] as const;
+
 export const serviceBySlug = (slug: string) => SERVICES.find((s) => s.slug === slug);
 export const serviceByKey = (key: string) => SERVICES.find((s) => s.key === key);
 export const servicePath = (s: Service) => `/services/${s.slug}`;

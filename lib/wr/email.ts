@@ -57,6 +57,15 @@ const ACK: Record<string, Template> = {
       "We look forward to getting to know you and your business!",
     ],
   },
+  application: {
+    subject: "We've received your vendor application!",
+    greeting: "Hi {name},",
+    body: [
+      "Thank you for applying to be part of this Wander & Revel event! Supporting small businesses, talented makers and local entrepreneurs is something we're incredibly passionate about.",
+      "We'll review your application and be in touch. Submitting an application does not guarantee a vendor space; fees, requirements and cancellations are specific to this event.",
+      "We look forward to getting to know you and your business!",
+    ],
+  },
   newsletter: {
     subject: "Welcome to Wander & Revel — we're glad you're here!",
     greeting: "Welcome!",
@@ -94,7 +103,7 @@ export function acknowledgment(s: Submission) {
 }
 
 export function ownerNotification(s: Submission) {
-  const label = { inquiry: "New inquiry", partnership: "New partnership inquiry", vendor: "New vendor interest", newsletter: "New email subscriber" }[s.kind];
+  const label = { inquiry: "New inquiry", partnership: "New partnership inquiry", vendor: "New vendor interest", application: "New vendor application", newsletter: "New email subscriber" }[s.kind];
   const rows: [string, string][] = [["Reference", s.ref], ["Name", s.name], ["Email", s.email], ["Phone", s.phone]];
   if (s.services.length) rows.push(["Services", s.services.map((k) => SERVICE_NAMES[k] ?? k).join(", ")]);
   for (const [k, v] of Object.entries(s.answers)) rows.push([k, Array.isArray(v) ? v.join(", ") : v]);
